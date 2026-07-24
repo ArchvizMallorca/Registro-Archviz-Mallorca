@@ -325,6 +325,7 @@ input[type="number"]::-webkit-inner-spin-button,input[type="number"]::-webkit-ou
         <div class="cpt" id="cpt-tabs">
           <button class="cpt-btn active" id="cpt-week-btn" onclick="setCPT('week')">Por semana</button>
           <button class="cpt-btn" id="cpt-month-btn" onclick="setCPT('month')">Por mes</button>
+          <button class="cpt-btn" id="cpt-year-btn" onclick="setCPT('year')">Por año</button>
         </div>
         <div id="cpt-week-panel" style="padding:16px 20px">
           <div class="lbl" style="margin-bottom:8px">Selecciona semana</div>
@@ -336,6 +337,12 @@ input[type="number"]::-webkit-inner-spin-button,input[type="number"]::-webkit-ou
           <div class="lbl" style="margin-bottom:8px">Selecciona mes</div>
           <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
             <select id="cpt-month-sel" onchange="renderHistorial()" class="sel" style="flex:1;max-width:360px;font-size:12px;padding:6px 0"></select>
+          </div>
+        </div>
+        <div id="cpt-year-panel" style="padding:16px 20px;display:none">
+          <div class="lbl" style="margin-bottom:8px">Selecciona año</div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+            <select id="cpt-year-sel" onchange="renderHistorial()" class="sel" style="flex:1;max-width:360px;font-size:12px;padding:6px 0"></select>
           </div>
         </div>
       </div>
@@ -1595,8 +1602,10 @@ function setCPT(mode){
   cptMode=mode;
   document.getElementById('cpt-week-btn').classList.toggle('active',mode==='week');
   document.getElementById('cpt-month-btn').classList.toggle('active',mode==='month');
+  document.getElementById('cpt-year-btn').classList.toggle('active',mode==='year');
   document.getElementById('cpt-week-panel').style.display=mode==='week'?'block':'none';
   document.getElementById('cpt-month-panel').style.display=mode==='month'?'block':'none';
+  document.getElementById('cpt-year-panel').style.display=mode==='year'?'block':'none';
   renderHistorial();
 }
 
@@ -1615,6 +1624,13 @@ function populateCPTSelectors(){
       ?months.map(function(m){return '<option value="'+m+'">'+fmtMonthLabel(m)+'</option>';}).join('')
       :'<option value="">Sin meses con registros</option>';
   }
+  var years=getAllYearsWithRecords();
+  var ysel=document.getElementById('cpt-year-sel');
+  if(ysel&&ysel.options.length===0){
+    ysel.innerHTML=years.length
+      ?years.map(function(y){return '<option value="'+y+'">'+y+'</option>';}).join('')
+      :'<option value="">Sin años con registros</option>';
+  }
 }
 
 function getCPTRange(){
@@ -1622,6 +1638,11 @@ function getCPTRange(){
     var wsel=document.getElementById('cpt-week-sel');if(!wsel||!wsel.value)return null;
     var p=wsel.value.split('-'),mon=new Date(parseInt(p[0]),parseInt(p[1])-1,parseInt(p[2]),0,0,0,0),sun=new Date(mon);sun.setDate(mon.getDate()+6);sun.setHours(23,59,59,999);
     return{from:mon,to:sun,label:'Semana '+fmtWeekRange(wsel.value)};
+  } else if(cptMode==='year'){
+    var ysel=document.getElementById('cpt-year-sel');if(!ysel||!ysel.value)return null;
+    var yy=parseInt(ysel.value);
+    var from=new Date(yy,0,1,0,0,0,0),to=new Date(yy,11,31,23,59,59,999);
+    return{from:from,to:to,label:'Año '+ysel.value};
   } else {
     var msel=document.getElementById('cpt-month-sel');if(!msel||!msel.value)return null;
     var p=msel.value.split('-'),y=parseInt(p[0]),m=parseInt(p[1])-1;

@@ -1,5 +1,5 @@
 /* Service worker: permite instalar la app y abrirla aunque no haya red */
-const CACHE = 'fichaje-archviz-v3';
+const CACHE = 'fichaje-archviz-v4';
 const CORE = [
   './',
   './index.html',

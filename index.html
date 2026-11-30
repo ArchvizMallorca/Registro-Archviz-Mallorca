@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
-<title>Ficha Archviz Mallorca</title>
+<title>Fichaje Archviz Mallorca</title>
 
 <!-- Favicon -->
 <link rel="icon" href="icons/favicon.ico" sizes="any"/>
@@ -68,7 +68,7 @@ main{padding:40px;max-width:1100px;margin:0 auto}
 .ficha-btn.salida{border-color:var(--muted2);color:var(--muted2)}
 .ficha-btn.salida:hover{border-color:#f87171;color:#f87171}
 .modal-bg{position:fixed;inset:0;background:#000000cc;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
-.modal{background:var(--bg);border:1px solid var(--border2);padding:40px;max-width:480px;width:100%;animation:fadein .2s ease}
+.modal{background:var(--bg);border:1px solid var(--border2);padding:40px;max-width:480px;width:100%;animation:fadein .2s ease;margin:auto}
 .modal-eyebrow{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
 .modal-title{font-size:28px;font-weight:300;letter-spacing:-0.5px;margin-bottom:32px}
 .modal-opts{display:flex;flex-direction:column;gap:1px;background:var(--border)}
@@ -131,6 +131,7 @@ input,textarea{background:transparent;border:none;border-bottom:1px solid var(--
 input:focus,textarea:focus{border-bottom-color:var(--text)}
 input::placeholder,textarea::placeholder{color:var(--muted2)}
 input[type="number"]::-webkit-inner-spin-button,input[type="number"]::-webkit-outer-spin-button{opacity:1;cursor:pointer}
+input[type="checkbox"]{width:15px;height:15px;border:none;padding:0;margin:0;accent-color:#f5f5f5;cursor:pointer;flex-shrink:0}
 .btn{padding:8px 16px;cursor:pointer;font-family:'PPNeueMontreal',sans-serif;font-size:10px;letter-spacing:2px;text-transform:uppercase;border-radius:0;transition:all .2s}
 .b-edit{border:1px solid var(--border2);background:transparent;color:var(--muted)}
 .b-edit:hover{border-color:var(--text);color:var(--text)}
@@ -369,7 +370,7 @@ input[type="number"]::-webkit-inner-spin-button,input[type="number"]::-webkit-ou
     </div>
     <div class="modal-footer" style="margin-top:32px">
       <button class="btn b-save" onclick="confirmVac()" style="flex:1;padding:14px;font-size:11px;letter-spacing:2px">Guardar</button>
-      <button class="btn-cancel" onclick="document.getElementById('m-vac').classList.add('hidden')">Cancelar</button>
+      <button class="btn-cancel" onclick="closeModal('m-vac')">Cancelar</button>
     </div>
   </div>
 </div>
@@ -412,7 +413,7 @@ input[type="number"]::-webkit-inner-spin-button,input[type="number"]::-webkit-ou
     </div>
     <div class="modal-footer" style="margin-top:32px">
       <button id="mh-save-btn" class="btn b-save" onclick="confirmHours()" style="flex:1;padding:14px;font-size:11px;letter-spacing:2px">Guardar</button>
-      <button class="btn-cancel" onclick="document.getElementById('m-hours').classList.add('hidden')">Cancelar</button>
+      <button class="btn-cancel" onclick="closeModal('m-hours')">Cancelar</button>
     </div>
   </div>
 </div>
@@ -437,24 +438,36 @@ input[type="number"]::-webkit-inner-spin-button,input[type="number"]::-webkit-ou
     </div>
     <div class="modal-footer" style="margin-top:32px">
       <button class="btn b-save" onclick="saveOT()" style="flex:1;padding:14px;font-size:11px;letter-spacing:2px">Guardar</button>
-      <button class="btn-cancel" onclick="document.getElementById('m-overtime').classList.add('hidden')">Cancelar</button>
+      <button class="btn-cancel" onclick="closeModal('m-overtime')">Cancelar</button>
     </div>
   </div>
 </div>
 
 <!-- MODAL EDITAR REGISTRO -->
 <div class="modal-bg hidden" id="m-edit-record">
-  <div class="modal" style="max-width:480px">
-    <div class="modal-eyebrow">Editar registro</div>
-    <div class="modal-title" id="mer-title">Editar horas</div>
+  <div class="modal" style="max-width:520px">
+    <div class="modal-eyebrow" id="mer-eyebrow">Editar registro</div>
+    <div class="modal-title" id="mer-title">Editar registro</div>
     <div style="display:flex;flex-direction:column;gap:20px">
-      <div style="font-size:12px;color:var(--muted);letter-spacing:0.5px" id="mer-info"></div>
-      <div><div class="lbl">Horas trabajadas</div><input id="mer-hours" type="number" min="0.25" max="24" step="0.25" style="width:100%"/></div>
-      <div style="font-size:11px;color:var(--muted2);letter-spacing:0.5px;padding:12px 0;border-top:1px solid var(--border)" id="mer-preview"></div>
+      <div><div class="lbl">Empleado</div><select id="mer-emp" class="sel" onchange="merUpdatePreview()"></select></div>
+      <div><div class="lbl">Categoría</div><select id="mer-cat" class="sel" onchange="merUpdateSubs()"></select></div>
+      <div><div class="lbl">Subcategoría</div><select id="mer-sub" class="sel" onchange="merUpdateTasks()"></select></div>
+      <div><div class="lbl">Tarea</div><select id="mer-task" class="sel" onchange="merUpdatePreview()"></select></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div><div class="lbl">Fecha</div><input id="mer-date" type="date" oninput="merUpdatePreview()" style="width:100%;color-scheme:dark"/></div>
+        <div><div class="lbl">Hora inicio</div><input id="mer-time" type="time" oninput="merUpdatePreview()" style="width:100%;color-scheme:dark"/></div>
+      </div>
+      <div><div class="lbl">Horas trabajadas</div><input id="mer-hours" type="number" min="0.25" max="24" step="0.25" oninput="merUpdatePreview()" style="width:100%"/></div>
+      <div id="mer-ot-row" style="display:flex;align-items:center;gap:10px">
+        <input type="checkbox" id="mer-ot" onchange="merUpdatePreview()"/>
+        <label for="mer-ot" style="font-size:12px;color:var(--muted);cursor:pointer;letter-spacing:0.3px">Contar como horas extras</label>
+      </div>
+      <div style="font-size:11px;color:var(--muted2);letter-spacing:0.5px;padding:12px 0;border-top:1px solid var(--border);line-height:1.6" id="mer-preview"></div>
     </div>
-    <div class="modal-footer" style="margin-top:32px">
-      <button class="btn b-save" onclick="confirmEditRecord()" style="flex:1;padding:14px;font-size:11px;letter-spacing:2px">Guardar cambios</button>
-      <button class="btn-cancel" onclick="document.getElementById('m-edit-record').classList.add('hidden')">Cancelar</button>
+    <div class="modal-footer" style="margin-top:32px;flex-wrap:wrap">
+      <button class="btn b-save" onclick="confirmEditRecord()" style="flex:1;min-width:140px;padding:14px;font-size:11px;letter-spacing:2px">Guardar cambios</button>
+      <button class="btn-cancel" onclick="closeModal('m-edit-record')">Cancelar</button>
+      <button class="btn b-del" onclick="merDeleteRecord()" style="padding:14px 16px" title="Eliminar este registro">Eliminar</button>
     </div>
   </div>
 </div>
@@ -505,7 +518,7 @@ input[type="number"]::-webkit-inner-spin-button,input[type="number"]::-webkit-ou
     </div>
     <div class="modal-footer" style="margin-top:32px">
       <button class="btn b-save" id="mmp-confirm-btn" onclick="confirmMoveProj()" style="flex:1;padding:14px;font-size:11px;letter-spacing:2px">Confirmar</button>
-      <button class="btn-cancel" onclick="document.getElementById('m-move-proj').classList.add('hidden')">Cancelar</button>
+      <button class="btn-cancel" onclick="closeModal('m-move-proj')">Cancelar</button>
     </div>
   </div>
 </div>
@@ -537,6 +550,31 @@ function localDay(iso){var d=new Date(iso);return d.getFullYear()+'-'+String(d.g
 function fmtDate(i){return new Date(i).toLocaleDateString('es-ES');}
 function fmtTime(i){return new Date(i).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});}
 function durH(a,b){return Math.round((new Date(b)-new Date(a))/36000)/100;}
+/* ── CÁLCULO DE HORAS — única fuente de verdad para todas las pantallas ──
+   recH   horas con signo de un registro (un ajuste manual resta).
+   sumOrd horas ordinarias: las que cuentan para el objetivo semanal.
+   sumOT  horas extras: se muestran SIEMPRE aparte, nunca mezcladas.
+   sumAll total trabajado = ordinarias + extras.
+   Cualquier pantalla que enseñe horas debe usar estas funciones. */
+function isClosed(r){return !!(r&&r.endTime);}
+function recH(r){var h=durH(r.startTime,r.endTime);return r.negative?-h:h;}
+function sumOrd(recs){var t=0;(recs||[]).forEach(function(r){if(isClosed(r)&&!r.overtime)t+=recH(r);});return Math.max(0,t);}
+function sumOT(recs){var t=0;(recs||[]).forEach(function(r){if(isClosed(r)&&r.overtime)t+=recH(r);});return Math.max(0,t);}
+function sumAll(recs){return sumOrd(recs)+sumOT(recs);}
+function recsOf(recs,empId){return (recs||[]).filter(function(r){return r.employeeId===empId;});}
+function fmtH(h){return h.toFixed(1)+'h';}
+/* Línea "X h ordinarias + Y h extras", vacía si no hay extras. */
+function brkLabel(recs){var o=sumOrd(recs),e=sumOT(recs);return e>0?(fmtH(o)+' ordinarias + '+fmtH(e)+' extras'):'';}
+/* ── EMPLEADOS ──
+   Al "eliminar" un empleado se ARCHIVA: sale de los desplegables y del panel
+   de registro, pero su historial de horas y vacaciones se conserva intacto. */
+function activeEmployees(){return (db.employees||[]).filter(function(e){return !e.archived;});}
+function archivedEmployees(){return (db.employees||[]).filter(function(e){return !!e.archived;});}
+function empById(id){var l=db.employees||[];for(var i=0;i<l.length;i++)if(l[i].id===id)return l[i];return null;}
+/* Nombre actual del empleado: si se renombra en Config, el historial lo refleja. */
+function empName(o){var e=(o&&o.employeeId!=null)?empById(o.employeeId):null;return e?e.name:((o&&o.employeeName)||'—');}
+function empOptions(selId){return activeEmployees().map(function(e){return '<option value="'+e.id+'"'+(selId!=null&&e.id===selId?' selected':'')+'>'+esc(e.name)+'</option>';}).join('');}
+function initials(name){return String(name||'').trim().split(/\s+/).map(function(p){return p.charAt(0);}).join('').toUpperCase();}
 function fmtActivity(r){var p=[r.categoryName];if(r.subName&&r.subName!==r.categoryName)p.push(r.subName);if(r.task&&r.task!==r.subName&&r.task!==r.categoryName)p.push(r.task);return (r.overtime?'Horas extras / ':'')+p.join(' / ');}
 function clone(o){return JSON.parse(JSON.stringify(o));}
 function getMonday(){var d=new Date(),day=d.getDay();d.setDate(d.getDate()-(day===0?6:day-1));d.setHours(0,0,0,0);return d;}
@@ -705,8 +743,9 @@ function switchTab(name){
 }
 
 function activeRecord(empId){for(var i=0;i<db.records.length;i++)if(db.records[i].employeeId===empId&&!db.records[i].endTime)return db.records[i];return null;}
-function weekHours(empId){var t=0;for(var i=0;i<db.records.length;i++){var r=db.records[i];if(r.employeeId===empId&&r.endTime&&!r.overtime&&inThisWeek(r.startTime)){var h=durH(r.startTime,r.endTime);t+=r.negative?-h:h;}}return Math.max(0,t);}
-function overtimeWeekHours(empId){var t=0;for(var i=0;i<db.records.length;i++){var r=db.records[i];if(r.employeeId===empId&&r.endTime&&r.overtime&&inThisWeek(r.startTime))t+=durH(r.startTime,r.endTime);}return t;}
+function weekRecords(empId){return db.records.filter(function(r){return r.employeeId===empId&&isClosed(r)&&inThisWeek(r.startTime);});}
+function weekHours(empId){return sumOrd(weekRecords(empId));}
+function overtimeWeekHours(empId){return sumOT(weekRecords(empId));}
 
 /* ── VACACIONES ── */
 var otMode=false,otTaskData=null;
@@ -714,7 +753,7 @@ function openOTModal(){
   otTaskData=null;
   document.getElementById('m-overtime').classList.remove('hidden');
   var empSel=document.getElementById('ot-emp');
-  empSel.innerHTML=db.employees.map(function(e){return '<option value="'+e.id+'">'+esc(e.name)+'</option>';}).join('');
+  empSel.innerHTML=empOptions();
   document.getElementById('ot-date').value=todayISO();
   document.getElementById('ot-hours').value='';
   document.getElementById('ot-task-display').textContent='Sin seleccionar';
@@ -739,8 +778,8 @@ function saveOT(){
   var end=new Date(start.getTime()+hours*3600000);
   var rec={id:Date.now(),employeeId:emp.id,employeeName:emp.name,categoryId:otTaskData.categoryId,categoryName:otTaskData.categoryName,categoryIcon:otTaskData.categoryIcon,subId:otTaskData.subId,subName:otTaskData.subName,task:otTaskData.task,startTime:start.toISOString(),endTime:end.toISOString(),manual:true,overtime:true,negative:false};
   db.records.push(rec);
-  document.getElementById('m-overtime').classList.add('hidden');
-  persistAddRecord(rec);renderCalendar();renderHistorial();
+  closeModal('m-overtime');
+  persistAddRecord(rec);refreshViews();
 }
 function toggleActionMenu(){
   var d=document.getElementById('action-dropdown');
@@ -753,7 +792,7 @@ function closeActionMenu(){document.getElementById('action-dropdown').classList.
 function closeActionMenuOutside(e){if(!e.target.closest('.action-menu-wrap'))closeActionMenu();}
 
 function openVacModal(){
-  document.getElementById('vac-emp').innerHTML=db.employees.map(function(e){return '<option value="'+e.id+'">'+esc(e.name)+'</option>';}).join('');
+  document.getElementById('vac-emp').innerHTML=empOptions();
   var now=todayISO();
   document.getElementById('vac-from').value=now;
   document.getElementById('vac-to').value=now;
@@ -768,6 +807,15 @@ function confirmVac(){
   var emp=db.employees.find(function(e){return e.id===empId;});
   if(!emp){alert('Empleado no encontrado.');return;}
   if(!db.vacations)db.vacations=[];
+  // Aviso si se solapan con otras vacaciones del mismo empleado o con días que
+  // ya tienen horas fichadas (no se bloquea, solo se avisa).
+  var solapa=db.vacations.filter(function(v){return v.employeeId===empId&&v.from<=to&&v.to>=from;});
+  if(solapa.length&&!confirm('Este empleado ya tiene vacaciones que se solapan ('+isoToDisplay(solapa[0].from)+' → '+isoToDisplay(solapa[0].to)+').\n\n¿Añadirlas igualmente?'))return;
+  var conHoras=db.records.filter(function(r){
+    if(r.employeeId!==empId||!isClosed(r))return false;
+    var d=localDay(r.startTime);return d>=from&&d<=to;
+  }).length;
+  if(conHoras&&!confirm('Hay '+conHoras+' registro(s) de horas de este empleado dentro de esas fechas.\n\n¿Añadir las vacaciones igualmente?'))return;
   db.vacations.push({id:Date.now(),employeeId:empId,employeeName:emp.name,from:from,to:to});
   document.getElementById('m-vac').classList.add('hidden');
   persist();
@@ -777,20 +825,29 @@ function confirmVac(){
 function vacationsOnDay(dateStr){
   if(!db.vacations)return[];
   return db.vacations.filter(function(v){return dateStr>=v.from&&dateStr<=v.to;}).map(function(v){
-    var initials=v.employeeName.split(' ').map(function(n){return n[0];}).join('').toUpperCase();
-    return{employeeId:v.employeeId,employeeName:v.employeeName,initials:initials};
+    var nm=empName(v);
+    return{employeeId:v.employeeId,employeeName:nm,initials:initials(nm)};
   });
 }
 
 /* ── CALENDAR ── */
 function dayKey(y,m,d){return y+'-'+(m<10?'0'+m:m)+'-'+(d<10?'0'+d:d);}
-function dayHours(ds){var t=0;for(var i=0;i<db.records.length;i++){var r=db.records[i];if(r.endTime&&localDay(r.startTime)===ds){var h=durH(r.startTime,r.endTime);t+=r.negative?-h:h;}}return Math.max(0,t);}
+function recordsOnDay(ds){return db.records.filter(function(r){return isClosed(r)&&localDay(r.startTime)===ds;});}
+function dayHours(ds){return sumAll(recordsOnDay(ds));}
+/* Una línea por empleado con horas ese día. Incluye archivados, para que los
+   días antiguos sigan mostrando quién trabajó. */
 function dayHoursByEmployee(ds){
-  var map={};
-  for(var i=0;i<db.records.length;i++){var r=db.records[i];if(r.endTime&&localDay(r.startTime)===ds){var h=durH(r.startTime,r.endTime);var delta=r.negative?-h:h;if(!map[r.employeeId])map[r.employeeId]={name:r.employeeName,h:0};map[r.employeeId].h+=delta;}}
-  var res=[];for(var id in map){var hv=Math.max(0,map[id].h);if(hv>0){var ini=map[id].name.split(' ').map(function(n){return n[0];}).join('').toUpperCase();res.push(ini+' '+hv.toFixed(1)+'h');}}
+  var recs=recordsOnDay(ds),res=[];
+  (db.employees||[]).forEach(function(e){
+    var er=recsOf(recs,e.id);if(!er.length)return;
+    var h=sumAll(er);if(h<=0)return;
+    res.push(initials(e.name)+' '+h.toFixed(1)+'h');
+  });
   return res;
 }
+/* Objetivo de horas del equipo para un día: 8h por cada empleado en activo.
+   Así el color de la barra del calendario significa algo con varias personas. */
+function teamDayGoal(){return 8*Math.max(1,activeEmployees().length);}
 
 function renderCalendar(){
   var wrap=document.getElementById('calendar-wrap');if(!wrap)return;
@@ -799,6 +856,7 @@ function renderCalendar(){
   var startOffset=(firstDay.getDay()===0?6:firstDay.getDay()-1);
   var daysInMonth=new Date(calYear,calMonth+1,0).getDate();
   var daysInPrev=new Date(calYear,calMonth,0).getDate();
+  var dayGoal=teamDayGoal();
   var html='<div class="cal-nav"><button class="cal-nav-btn" onclick="calPrev()">← Anterior</button><div class="cal-nav-title">'+MONTHS[calMonth]+' '+calYear+'</div><button class="cal-nav-btn" onclick="calNext()">Siguiente →</button></div><div class="cal-grid">';
   DOWS.forEach(function(d){html+='<div class="cal-dow">'+d+'</div>';});
   for(var i=0;i<startOffset;i++)html+='<div class="cal-day other-month"><div class="cal-day-num">'+(daysInPrev-startOffset+1+i)+'</div></div>';
@@ -808,8 +866,8 @@ function renderCalendar(){
     var empLines=dayHoursByEmployee(key);
     var note=db.notes&&db.notes[key]?db.notes[key]:'';
     var vacs=vacationsOnDay(key);
-    var pct=Math.min(100,h/8*100);
-    var barColor=h>=8?'#4ade80':h>=4?'#fbbf24':'#555';
+    var pct=Math.min(100,h/dayGoal*100);
+    var barColor=pct>=100?'#4ade80':pct>=50?'#fbbf24':'#555';
     var vacHtml=vacs.length?'<div class="cal-vac-row">'+vacs.map(function(v){return '<span class="cal-vac-badge">'+ICON_VAC_SM+esc(v.initials)+'</span>';}).join('')+'</div>':'';
     html+='<div class="cal-day'+(key===todayStr?' today':'')+(key===selectedDay?' selected':'')+'" onclick="selectDay(\''+key+'\')"><div class="cal-day-num">'+d+'</div>'
       +(empLines.length?'<div class="cal-day-hours" style="display:flex;flex-direction:column;gap:1px;">'+empLines.map(function(l){return '<span>'+esc(l)+'</span>';}).join('')+'</div>':'')
@@ -832,7 +890,7 @@ var dayPanelMonthSel=null;
 var dayPanelYearSel=null;
 var detailCatMode='all'; // 'all' = todas | id de categoría (c1 Proyectos / c3 Empresa) | 'vac' = vacaciones
 
-function selectDay(key){selectedDay=key;editingNote=false;dayPanelMode='day';dayPanelWeekSel=null;dayPanelMonthSel=null;renderCalendar();renderDayPanel(key);}
+function selectDay(key){selectedDay=key;editingNote=false;dayPanelMode='day';dayPanelWeekSel=null;dayPanelMonthSel=null;dayPanelYearSel=null;renderCalendar();renderDayPanel(key);}
 
 function onDetailCatChange(v){detailCatMode=v;renderDayPanel(selectedDay);}
 // Desplegable para elegir qué categoría ver en el detalle: Todas, Proyectos, Empresa o Vacaciones.
@@ -860,12 +918,12 @@ function renderVacScopeCards(vacs,from,to){
   if(!vacs||!vacs.length)return '<div style="padding:16px;font-size:12px;color:var(--muted2)">Sin vacaciones en este período.</div>';
   // Resumen por empleado: días totales dentro del período mostrado
   var byEmp={};
-  vacs.forEach(function(v){var d=(from&&to)?vacDaysInRange(v,from,to):vacDays(v);if(!byEmp[v.employeeId])byEmp[v.employeeId]={name:v.employeeName,days:0};byEmp[v.employeeId].days+=d;});
+  vacs.forEach(function(v){var d=(from&&to)?vacDaysInRange(v,from,to):vacDays(v);if(!byEmp[v.employeeId])byEmp[v.employeeId]={name:empName(v),days:0};byEmp[v.employeeId].days+=d;});
   var sum=Object.keys(byEmp).map(function(k){return byEmp[k];}).sort(function(a,b){return b.days-a.days;});
   var summaryHtml='<div class="week-grid" style="margin-bottom:20px">'+sum.map(function(e){return '<div class="week-card"><div class="week-name">'+esc(e.name)+'</div><div class="week-hours-big">'+e.days+'<span style="font-size:20px;color:var(--muted)"> días</span></div><div class="week-goal">Vacaciones en este período</div></div>';}).join('')+'</div>';
   // Lista de periodos
   var listHtml='<div style="display:flex;flex-direction:column;gap:1px;background:var(--border);border:1px solid var(--border)">'
-    +vacs.map(function(v){var d=(from&&to)?vacDaysInRange(v,from,to):vacDays(v);return '<div class="vac-item">'+ICON_VAC_LG+'<div style="margin-left:8px"><div style="font-size:13px">'+esc(v.employeeName)+'</div><div style="font-size:11px;color:var(--muted2);margin-top:2px">'+isoToDisplay(v.from)+' → '+isoToDisplay(v.to)+' · '+d+' día'+(d!==1?'s':'')+'</div></div></div>';}).join('')
+    +vacs.map(function(v){var d=(from&&to)?vacDaysInRange(v,from,to):vacDays(v);return '<div class="vac-item">'+ICON_VAC_LG+'<div style="margin-left:8px"><div style="font-size:13px">'+esc(empName(v))+'</div><div style="font-size:11px;color:var(--muted2);margin-top:2px">'+isoToDisplay(v.from)+' → '+isoToDisplay(v.to)+' · '+d+' día'+(d!==1?'s':'')+'</div></div></div>';}).join('')
     +'</div>';
   return summaryHtml+listHtml;
 }
@@ -952,14 +1010,28 @@ function renderWeekCards(recs){
   var html='<div class="week-grid">';
   for(var i=0;i<db.employees.length;i++){
     var emp=db.employees[i];
-    var erecs=recs.filter(function(r){return r.employeeId===emp.id;});
-    var wh=0;erecs.forEach(function(r){var h=durH(r.startTime,r.endTime);wh+=r.negative?-h:h;});wh=Math.max(0,wh);
-    if(wh===0&&!erecs.length)continue;
-    var pct=Math.min(100,Math.round(wh/GOAL*100));var cls='';var fc='var(--border2)';
-    var breakdown={};
-    erecs.forEach(function(r){var k=fmtActivity(r);var h=durH(r.startTime,r.endTime);breakdown[k]=(breakdown[k]||0)+(r.negative?-h:h);});
-    var rows='';for(var k in breakdown){var v=breakdown[k];rows+='<div class="week-row"><span class="week-row-label">'+esc(k)+'</span><span class="week-row-val" style="color:'+(v<0?'#f87171':'var(--text)')+'">'+v.toFixed(1)+'h</span></div>';}
-    html+='<div class="week-card"><div><div class="week-name">'+esc(emp.name)+'</div><div class="week-role">'+esc(emp.role)+'</div></div><div class="week-hours-big '+cls+'">'+wh.toFixed(1)+'<span style="font-size:20px;color:var(--muted)">h</span></div><div class="week-goal">Objetivo: '+GOAL+'h — '+pct+'%</div><div class="week-prog"><div class="week-fill" style="width:'+pct+'%;background:'+fc+'"></div></div>'+(rows?'<div class="week-breakdown">'+rows+'</div>':'<div style="font-size:11px;color:var(--muted2);letter-spacing:1px">Sin registros</div>')+'</div>';
+    var erecs=recsOf(recs,emp.id);
+    if(!erecs.length)continue;
+    // La cifra grande son las ORDINARIAS (lo que se compara con el objetivo).
+    // Las extras van en su propia línea, nunca sumadas dentro del objetivo.
+    var ord=sumOrd(erecs),ot=sumOT(erecs);
+    var pct=Math.min(100,Math.round(ord/GOAL*100));
+    var brOrd={},brOT={};
+    erecs.forEach(function(r){
+      if(!isClosed(r))return;
+      var k=fmtActivity(r),m=r.overtime?brOT:brOrd;
+      m[k]=(m[k]||0)+recH(r);
+    });
+    var rows='',k;
+    for(k in brOrd){rows+='<div class="week-row"><span class="week-row-label">'+esc(k)+'</span><span class="week-row-val" style="color:'+(brOrd[k]<0?'#f87171':'var(--text)')+'">'+brOrd[k].toFixed(1)+'h</span></div>';}
+    for(k in brOT){rows+='<div class="week-row"><span class="week-row-label" style="color:#a78bfa">'+esc(k)+'</span><span class="week-row-val" style="color:#a78bfa">'+brOT[k].toFixed(1)+'h</span></div>';}
+    html+='<div class="week-card"><div><div class="week-name">'+esc(emp.name)+'</div><div class="week-role">'+esc(emp.role)+(emp.archived?' · Archivado':'')+'</div></div>'
+      +'<div class="week-hours-big">'+ord.toFixed(1)+'<span style="font-size:20px;color:var(--muted)">h</span></div>'
+      +'<div class="week-goal">Objetivo: '+GOAL+'h — '+pct+'%</div>'
+      +'<div class="week-prog"><div class="week-fill" style="width:'+pct+'%;background:var(--border2)"></div></div>'
+      +(ot>0?'<div style="font-size:11px;color:#a78bfa;letter-spacing:1px;margin-top:6px">+ '+ot.toFixed(1)+'h extras · total '+(ord+ot).toFixed(1)+'h</div>':'')
+      +(rows?'<div class="week-breakdown">'+rows+'</div>':'<div style="font-size:11px;color:var(--muted2);letter-spacing:1px">Sin registros</div>')
+      +'</div>';
   }
   return html+'</div>';
 }
@@ -979,7 +1051,7 @@ function renderDayPanel(key){
 
   if(mode==='day'){
     var recs=db.records.filter(function(r){return localDay(r.startTime)===key&&r.endTime;});
-    var totalH=Math.max(0,recs.reduce(function(acc,r){var h=durH(r.startTime,r.endTime);return acc+(r.negative?-h:h);},0));
+    var totalH=sumAll(recs),totalBrk=brkLabel(recs);
     var note=db.notes&&db.notes[key]?db.notes[key]:'';
     var vacs=vacationsOnDay(key);
 
@@ -990,7 +1062,7 @@ function renderDayPanel(key){
 
     var recRows=recs.length?recs.map(function(r){
       var h=durH(r.startTime,r.endTime);var delta=r.negative?-h:h;var col=r.negative?'#f87171':'var(--text)';
-      return '<div class="day-record"><div><div style="font-size:13px">'+esc(r.employeeName)+'</div><div class="day-record-info">'+esc(fmtActivity(r))+'</div><div class="day-record-info">'+fmtTime(r.startTime)+' → '+fmtTime(r.endTime)+'</div></div>'
+      return '<div class="day-record"><div><div style="font-size:13px">'+esc(empName(r))+'</div><div class="day-record-info">'+esc(fmtActivity(r))+'</div><div class="day-record-info">'+fmtTime(r.startTime)+' → '+fmtTime(r.endTime)+'</div></div>'
         +'<div style="display:flex;align-items:center;gap:10px"><button class="btn b-edit" onclick="openEditRecordModal('+r.id+')" style="font-size:9px;letter-spacing:1px;padding:6px 10px;white-space:nowrap">Editar</button>'
         +'<div class="day-record-hours" style="color:'+col+'">'+(r.negative?'−':'')+Math.abs(delta).toFixed(1)+'h</div></div></div>';
     }).join(''):'<div style="padding:16px;font-size:12px;color:var(--muted2)">Sin registros este día.</div>';
@@ -1000,7 +1072,7 @@ function renderDayPanel(key){
       vacSection='<div style="border-top:1px solid var(--border);padding-top:20px;margin-bottom:20px">'
         +'<div class="day-note-label">'+ICON_VAC_SM+' De vacaciones</div>'
         +'<div style="display:flex;flex-direction:column;gap:1px;background:var(--border)">'
-        +vacs.map(function(v){return '<div class="vac-item">'+ICON_VAC_LG+'<span style="display:none">x</span><span style="font-size:13px">'+esc(v.employeeName)+'</span><span style="font-size:11px;color:var(--muted);margin-left:auto">De vacaciones</span></div>';}).join('')
+        +vacs.map(function(v){return '<div class="vac-item">'+ICON_VAC_LG+'<span style="font-size:13px;margin-left:8px">'+esc(empName(v))+'</span><span style="font-size:11px;color:var(--muted);margin-left:auto">De vacaciones</span></div>';}).join('')
         +'</div></div>';
     }
 
@@ -1015,7 +1087,7 @@ function renderDayPanel(key){
 
     panel.innerHTML='<div class="day-panel">'
       +'<div class="day-panel-header"><div><div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:6px">'+isoToDisplay(key)+'</div><div class="day-panel-date" style="display:flex;align-items:center;gap:4px">'+titleSel+'</div></div>'
-      +'<div style="text-align:right"><div style="font-size:11px;letter-spacing:1px;color:var(--muted);margin-bottom:4px">Total</div><div class="day-panel-total">'+totalH.toFixed(1)+'h</div></div></div>'
+      +'<div style="text-align:right"><div style="font-size:11px;letter-spacing:1px;color:var(--muted);margin-bottom:4px">Total</div><div class="day-panel-total">'+totalH.toFixed(1)+'h</div>'+(totalBrk?'<div style="font-size:10px;color:var(--muted2);letter-spacing:0.5px;margin-top:4px">'+totalBrk+'</div>':'')+'</div></div>'
       +'<div style="display:flex;gap:8px;margin-bottom:16px"><button class="btn b-edit" onclick="openHoursModalForDay(\''+key+'\')">+ Añadir horas</button></div>'
       +dayCardsHtml
       +vacSection+'<div class="day-records">'+recRows+'</div>'+noteSection+'</div>';
@@ -1031,14 +1103,14 @@ function renderDayPanel(key){
         +'</select></div>';
     }
     var recs=selWeek?getRecsForWeek(selWeek):[];
-    var totalH=Math.max(0,recs.reduce(function(acc,r){var h=durH(r.startTime,r.endTime);return acc+(r.negative?-h:h);},0));
+    var totalH=sumAll(recs),totalBrk=brkLabel(recs);
     var vacsWeek=[],wmon,wsun;
     if(selWeek){var wp=selWeek.split('-');wmon=new Date(parseInt(wp[0]),parseInt(wp[1])-1,parseInt(wp[2]),0,0,0,0);wsun=new Date(wmon);wsun.setDate(wmon.getDate()+6);wsun.setHours(23,59,59,999);vacsWeek=vacationsInRange(wmon,wsun);}
     var cardsHtml=selWeek?(detailCatSelect()+renderDetailScope(recs,vacsWeek,wmon,wsun)):'<div style="padding:16px;font-size:12px;color:var(--muted2)">No hay semanas con registros aún.</div>';
 
     panel.innerHTML='<div class="day-panel">'
       +'<div class="day-panel-header"><div><div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:6px">'+(selWeek?fmtWeekRange(selWeek):'—')+'</div><div class="day-panel-date" style="display:flex;align-items:center;gap:4px">'+titleSel+'</div></div>'
-      +'<div style="text-align:right"><div style="font-size:11px;letter-spacing:1px;color:var(--muted);margin-bottom:4px">Total semana</div><div class="day-panel-total">'+totalH.toFixed(1)+'h</div></div></div>'
+      +'<div style="text-align:right"><div style="font-size:11px;letter-spacing:1px;color:var(--muted);margin-bottom:4px">Total semana</div><div class="day-panel-total">'+totalH.toFixed(1)+'h</div>'+(totalBrk?'<div style="font-size:10px;color:var(--muted2);letter-spacing:0.5px;margin-top:4px">'+totalBrk+'</div>':'')+'</div></div>'
       +weekSelHtml+cardsHtml+'</div>';
 
   } else if(mode==='month'){
@@ -1052,14 +1124,14 @@ function renderDayPanel(key){
         +'</select></div>';
     }
     var recs=selMonth?getRecsForMonth(selMonth):[];
-    var totalH=Math.max(0,recs.reduce(function(acc,r){var h=durH(r.startTime,r.endTime);return acc+(r.negative?-h:h);},0));
+    var totalH=sumAll(recs),totalBrk=brkLabel(recs);
     var vacsMonth=[],mfrom,mto;
     if(selMonth){var mp=selMonth.split('-');mfrom=new Date(parseInt(mp[0]),parseInt(mp[1])-1,1,0,0,0,0);mto=new Date(parseInt(mp[0]),parseInt(mp[1]),0,23,59,59,999);vacsMonth=vacationsInRange(mfrom,mto);}
     var cardsHtml=selMonth?(detailCatSelect()+renderDetailScope(recs,vacsMonth,mfrom,mto)):'<div style="padding:16px;font-size:12px;color:var(--muted2)">No hay meses con registros aún.</div>';
 
     panel.innerHTML='<div class="day-panel">'
       +'<div class="day-panel-header"><div><div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:6px">'+(selMonth?fmtMonthLabel(selMonth):'—')+'</div><div class="day-panel-date" style="display:flex;align-items:center;gap:4px">'+titleSel+'</div></div>'
-      +'<div style="text-align:right"><div style="font-size:11px;letter-spacing:1px;color:var(--muted);margin-bottom:4px">Total mes</div><div class="day-panel-total">'+totalH.toFixed(1)+'h</div></div></div>'
+      +'<div style="text-align:right"><div style="font-size:11px;letter-spacing:1px;color:var(--muted);margin-bottom:4px">Total mes</div><div class="day-panel-total">'+totalH.toFixed(1)+'h</div>'+(totalBrk?'<div style="font-size:10px;color:var(--muted2);letter-spacing:0.5px;margin-top:4px">'+totalBrk+'</div>':'')+'</div></div>'
       +monthSelHtml+cardsHtml+'</div>';
 
   } else if(mode==='year'){
@@ -1073,14 +1145,14 @@ function renderDayPanel(key){
         +'</select></div>';
     }
     var recs=selYear?getRecsForYear(selYear):[];
-    var totalH=Math.max(0,recs.reduce(function(acc,r){var h=durH(r.startTime,r.endTime);return acc+(r.negative?-h:h);},0));
+    var totalH=sumAll(recs),totalBrk=brkLabel(recs);
     var vacsYear=[],yfrom,yto;
     if(selYear){yfrom=new Date(parseInt(selYear),0,1,0,0,0,0);yto=new Date(parseInt(selYear),11,31,23,59,59,999);vacsYear=vacationsInRange(yfrom,yto);}
     var cardsHtml=selYear?(detailCatSelect()+renderDetailScope(recs,vacsYear,yfrom,yto)):'<div style="padding:16px;font-size:12px;color:var(--muted2)">No hay años con registros aún.</div>';
 
     panel.innerHTML='<div class="day-panel">'
       +'<div class="day-panel-header"><div><div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:6px">'+(selYear||'—')+'</div><div class="day-panel-date" style="display:flex;align-items:center;gap:4px">'+titleSel+'</div></div>'
-      +'<div style="text-align:right"><div style="font-size:11px;letter-spacing:1px;color:var(--muted);margin-bottom:4px">Total año</div><div class="day-panel-total">'+totalH.toFixed(1)+'h</div></div></div>'
+      +'<div style="text-align:right"><div style="font-size:11px;letter-spacing:1px;color:var(--muted);margin-bottom:4px">Total año</div><div class="day-panel-total">'+totalH.toFixed(1)+'h</div>'+(totalBrk?'<div style="font-size:10px;color:var(--muted2);letter-spacing:0.5px;margin-top:4px">'+totalBrk+'</div>':'')+'</div></div>'
       +yearSelHtml+cardsHtml+'</div>';
   }
 }
@@ -1106,7 +1178,7 @@ function openHoursModal(prefillDate){
   hoursMode='add';
   document.getElementById('m-hours').classList.remove('hidden');
   var empSel=document.getElementById('ah-emp');
-  empSel.innerHTML=db.employees.map(function(e){return '<option value="'+e.id+'">'+esc(e.name)+'</option>';}).join('');
+  empSel.innerHTML=empOptions();
   document.getElementById('sub-emp').innerHTML=empSel.innerHTML;
   ahUpdateCats();
   document.getElementById('ah-date').value=prefillDate||todayISO();
@@ -1143,7 +1215,7 @@ function confirmHours(){
     var currentH=durH(rec.startTime,rec.endTime);var newH=currentH-subtract;
     if(newH<=0){alert('No puedes restar más de '+currentH.toFixed(1)+'h.');return;}
     rec.endTime=new Date(new Date(rec.startTime).getTime()+newH*3600000).toISOString();rec.manual=true;
-    document.getElementById('m-hours').classList.add('hidden');persistUpdateRecord(rec);if(selectedDay)renderDayPanel(selectedDay);renderCalendar();renderHistorial();return;
+    closeModal('m-hours');persistUpdateRecord(rec);refreshViews();return;
   }
   var empId=parseInt(document.getElementById('ah-emp').value);var ci=parseInt(document.getElementById('ah-cat').value);var si=parseInt(document.getElementById('ah-sub').value);
   var task=document.getElementById('ah-task').value;var dateVal=document.getElementById('ah-date').value;var timeVal=document.getElementById('ah-time-start').value||'09:00';var hours=parseFloat(document.getElementById('ah-hours').value);
@@ -1153,37 +1225,138 @@ function confirmHours(){
   var start=new Date(dateVal+'T'+timeVal+':00');var end=new Date(start.getTime()+hours*3600000);
   var rec={id:Date.now(),employeeId:emp.id,employeeName:emp.name,categoryId:cat.id,categoryName:cat.name,categoryIcon:cat.icon||'',subId:sub.id,subName:sub.name,task:task,startTime:start.toISOString(),endTime:end.toISOString(),manual:true,negative:false};
   db.records.push(rec);
-  document.getElementById('m-hours').classList.add('hidden');persistAddRecord(rec);if(selectedDay===dateVal)renderDayPanel(dateVal);renderCalendar();
+  closeModal('m-hours');persistAddRecord(rec);refreshViews();
 }
 
 var editingRecordId=null;
 function deleteRecord(recId){
   var rec=db.records.find(function(r){return r.id===recId;});
   if(!rec)return;
-  var label=rec.employeeName+' · '+fmtActivity(rec)+' · '+fmtDate(rec.startTime);
+  var label=empName(rec)+' · '+fmtActivity(rec)+' · '+fmtDate(rec.startTime);
   if(!confirm('¿Eliminar este registro?\n\n'+label))return;
   db.records=db.records.filter(function(r){return r.id!==recId;});
-  persistDeleteRecord(recId);if(selectedDay)renderDayPanel(selectedDay);renderCalendar();renderHistorial();
+  persistDeleteRecord(recId);refreshViews();
 }
 
+/* Editor completo: empleado, categoría, subcategoría, tarea, fecha, hora de
+   inicio, duración y si cuenta como horas extras. Antes solo dejaba cambiar la
+   duración, así que un fichaje en el proyecto equivocado había que borrarlo. */
 function openEditRecordModal(recId){
-  var rec=db.records.find(function(r){return r.id===recId;});if(!rec||!rec.endTime)return;
-  editingRecordId=recId;var h=durH(rec.startTime,rec.endTime);
-  document.getElementById('mer-title').textContent='Editar — '+rec.employeeName;
-  document.getElementById('mer-info').textContent=fmtActivity(rec)+'  ·  '+fmtDate(rec.startTime)+' · '+fmtTime(rec.startTime)+' → '+fmtTime(rec.endTime);
-  document.getElementById('mer-hours').value=h.toFixed(2);merUpdatePreview(rec);
-  document.getElementById('mer-hours').oninput=function(){merUpdatePreview(rec);};
+  var rec=db.records.find(function(r){return r.id===recId;});if(!rec)return;
+  editingRecordId=recId;
+  document.getElementById('mer-eyebrow').textContent=!rec.endTime?'Fichaje sin cerrar':(rec.negative?'Ajuste negativo':(rec.overtime?'Horas extras':'Registro de horas'));
+  document.getElementById('mer-title').textContent='Editar — '+empName(rec);
+  // Un ajuste negativo no puede convertirse en horas extras.
+  document.getElementById('mer-ot-row').style.display=rec.negative?'none':'flex';
+  merFillSelectors(rec);
+  var d=new Date(rec.startTime);
+  document.getElementById('mer-date').value=localDay(rec.startTime);
+  document.getElementById('mer-time').value=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  // Fichaje sin cerrar: se precarga el tiempo transcurrido redondeado a cuartos
+  // de hora, de modo que guardar lo cierra con una duración razonable.
+  var hVal=rec.endTime?durH(rec.startTime,rec.endTime):Math.max(0.25,Math.round(durH(rec.startTime,nowISO())*4)/4);
+  document.getElementById('mer-hours').value=hVal.toFixed(2);
+  document.getElementById('mer-ot').checked=!!rec.overtime;
+  merUpdatePreview();
   document.getElementById('m-edit-record').classList.remove('hidden');
 }
-function merUpdatePreview(rec){var h=parseFloat(document.getElementById('mer-hours').value);if(isNaN(h)||h<=0){document.getElementById('mer-preview').textContent='';return;}var end=new Date(new Date(rec.startTime).getTime()+h*3600000);document.getElementById('mer-preview').textContent='Nuevo: '+fmtTime(rec.startTime)+' → '+fmtTime(end.toISOString())+'  ('+h.toFixed(1)+'h)';}
+/* Rellena los desplegables. Si se pasa el registro, deja preseleccionados sus
+   valores; sin él (cuando el usuario cambia de categoría) se reinician. */
+function merFillSelectors(rec){
+  var emps=activeEmployees().slice();
+  if(rec){var owner=empById(rec.employeeId);if(owner&&owner.archived)emps.unshift(owner);}
+  document.getElementById('mer-emp').innerHTML=emps.map(function(e){
+    return '<option value="'+e.id+'"'+(rec&&e.id===rec.employeeId?' selected':'')+'>'+esc(e.name)+(e.archived?' (archivado)':'')+'</option>';
+  }).join('');
+  document.getElementById('mer-cat').innerHTML=db.categories.map(function(c,i){
+    return '<option value="'+i+'"'+(rec&&c.id===rec.categoryId?' selected':'')+'>'+esc(c.name)+'</option>';
+  }).join('');
+  merUpdateSubs(rec);
+}
+function merUpdateSubs(rec){
+  var ci=parseInt(document.getElementById('mer-cat').value),cat=db.categories[ci];
+  var subs=(cat&&cat.subs)||[];
+  document.getElementById('mer-sub').innerHTML=subs.map(function(sb,i){
+    return '<option value="'+i+'"'+(rec&&sb.id===rec.subId?' selected':'')+'>'+esc(sb.name)+'</option>';
+  }).join('');
+  merUpdateTasks(rec);
+}
+function merUpdateTasks(rec){
+  var ci=parseInt(document.getElementById('mer-cat').value),si=parseInt(document.getElementById('mer-sub').value);
+  var cat=db.categories[ci],sub=cat?cat.subs[si]:null;
+  var tasks=((sub&&sub.tasks)||[]).slice();
+  // Si el registro apunta a una tarea que ya no está en Config, se mantiene
+  // como opción para no perderla al guardar.
+  if(rec&&rec.task&&tasks.indexOf(rec.task)===-1)tasks.unshift(rec.task);
+  document.getElementById('mer-task').innerHTML=tasks.length
+    ?tasks.map(function(t){return '<option value="'+esc(t)+'"'+(rec&&t===rec.task?' selected':'')+'>'+esc(t)+'</option>';}).join('')
+    :'<option value="">Sin tareas definidas</option>';
+  merUpdatePreview();
+}
+function merUpdatePreview(){
+  var el=document.getElementById('mer-preview');if(!el)return;
+  var dv=document.getElementById('mer-date').value,tv=document.getElementById('mer-time').value||'09:00';
+  var h=parseFloat(document.getElementById('mer-hours').value);
+  if(!dv||isNaN(h)||h<=0){el.innerHTML='Revisa la fecha y las horas.';el.style.color='var(--muted2)';return;}
+  var start=new Date(dv+'T'+tv+':00');
+  if(isNaN(start.getTime())){el.innerHTML='Fecha u hora no válidas.';el.style.color='#f87171';return;}
+  var end=new Date(start.getTime()+h*3600000);
+  var avisos='';
+  if(localDay(end.toISOString())!==dv)avisos+='<br><span style="color:#fbbf24">Termina al día siguiente.</span>';
+  if(h>12)avisos+='<br><span style="color:#fbbf24">Más de 12 h en un solo registro.</span>';
+  var rNow=db.records.find(function(r){return r.id===editingRecordId;});
+  if(rNow&&!rNow.endTime)avisos+='<br><span style="color:#4ade80">Al guardar se cerrará este fichaje.</span>';
+  el.innerHTML='Queda: '+isoToDisplay(dv)+'  ·  '+fmtTime(start.toISOString())+' → '+fmtTime(end.toISOString())+'  ('+h.toFixed(1)+'h)'+(document.getElementById('mer-ot').checked?'  ·  cuenta como extras':'')+avisos;
+  el.style.color='var(--muted)';
+}
 function confirmEditRecord(){
-  var h=parseFloat(document.getElementById('mer-hours').value);if(isNaN(h)||h<=0){alert('Introduce un número válido.');return;}
-  var rec=db.records.find(function(r){return r.id===editingRecordId;});if(!rec)return;
-  rec.endTime=new Date(new Date(rec.startTime).getTime()+h*3600000).toISOString();rec.manual=true;
-  document.getElementById('m-edit-record').classList.add('hidden');editingRecordId=null;persistUpdateRecord(rec);if(selectedDay)renderDayPanel(selectedDay);renderCalendar();renderHistorial();
+  var rec=db.records.find(function(r){return r.id===editingRecordId;});
+  if(!rec){alert('No se encuentra el registro.');return;}
+  var empId=parseInt(document.getElementById('mer-emp').value);
+  var ci=parseInt(document.getElementById('mer-cat').value),si=parseInt(document.getElementById('mer-sub').value);
+  var task=document.getElementById('mer-task').value;
+  var dv=document.getElementById('mer-date').value,tv=document.getElementById('mer-time').value||'09:00';
+  var h=parseFloat(document.getElementById('mer-hours').value);
+  var emp=empById(empId),cat=db.categories[ci],sub=cat?cat.subs[si]:null;
+  if(!emp||!cat||!sub){alert('Selecciona empleado, categoría y subcategoría.');return;}
+  if(!dv||isNaN(h)||h<=0){alert('Introduce una fecha y un número de horas válidos.');return;}
+  var start=new Date(dv+'T'+tv+':00');
+  if(isNaN(start.getTime())){alert('La fecha o la hora no son válidas.');return;}
+  rec.employeeId=emp.id;rec.employeeName=emp.name;
+  rec.categoryId=cat.id;rec.categoryName=cat.name;rec.categoryIcon=cat.icon||'';
+  rec.subId=sub.id;rec.subName=sub.name;rec.task=task;
+  rec.startTime=start.toISOString();
+  rec.endTime=new Date(start.getTime()+h*3600000).toISOString();
+  if(!rec.negative)rec.overtime=!!document.getElementById('mer-ot').checked;
+  rec.manual=true;
+  closeModal('m-edit-record');editingRecordId=null;
+  persistUpdateRecord(rec);refreshViews();
+}
+function merDeleteRecord(){
+  var id=editingRecordId;if(!id)return;
+  closeModal('m-edit-record');editingRecordId=null;
+  deleteRecord(id);
 }
 
-function closeAllModals(){['m-cat','m-sub','m-task'].forEach(function(id){document.getElementById(id).classList.add('hidden');});mEmp=null;mCat=null;mSub=null;}
+function closeModal(id){var el=document.getElementById(id);if(el)el.classList.add('hidden');}
+function closeAllModals(){['m-cat','m-sub','m-task'].forEach(closeModal);mEmp=null;mCat=null;mSub=null;}
+/* Cierra el modal visible que esté más "arriba" (para la tecla Esc). */
+function closeTopModal(){
+  var ids=['m-move-proj','m-edit-record','m-overtime','m-hours','m-vac','m-task','m-sub','m-cat'];
+  for(var i=0;i<ids.length;i++){
+    var el=document.getElementById(ids[i]);
+    if(el&&!el.classList.contains('hidden')){el.classList.add('hidden');return true;}
+  }
+  return false;
+}
+/* Repinta las vistas afectadas por un cambio en los registros. */
+function refreshViews(){
+  renderCalendar();
+  if(selectedDay)renderDayPanel(selectedDay);
+  renderHistorial();
+  if(currentTab==='proyectos')renderProyectos();
+  if(currentTab==='fichaje')renderFichaje();
+}
 function openFichajeModal(empId){mEmp=null;for(var i=0;i<db.employees.length;i++)if(db.employees[i].id===empId){mEmp=db.employees[i];break;}if(!mEmp)return;mCat=null;mSub=null;openStep1();}
 function openStep1(){
   document.getElementById('m-sub').classList.add('hidden');document.getElementById('m-task').classList.add('hidden');
@@ -1239,14 +1412,15 @@ function render(fromFirebase){
 
 function renderFichaje(){
   var html='';
-  for(var i=0;i<db.employees.length;i++){
-    var emp=db.employees[i];var active=activeRecord(emp.id);
+  var emps=activeEmployees();
+  for(var i=0;i<emps.length;i++){
+    var emp=emps[i];var active=activeRecord(emp.id);
     var wh=weekHours(emp.id),pct=Math.min(100,Math.round(wh/GOAL*100));
     var oth=overtimeWeekHours(emp.id);
     var fillColor=pct>=100?'#4ade80':pct>=60?'#fbbf24':'#ffffff';
-    var initials=esc(emp.name.split(' ').map(function(n){return n[0];}).join('').toUpperCase());
+    var ini=esc(initials(emp.name));
     var btn=active?'<button class="ficha-btn salida" onclick="registrarSalida('+emp.id+')">Registrar salida</button>':'<button class="ficha-btn entrada" onclick="openFichajeModal('+emp.id+')">Registrar entrada</button>';
-    html+='<div class="card '+(active?'checked':'')+'"><div class="card-header"><div class="card-initials">'+initials+'</div><div class="card-dot '+(active?'in':'out')+'"></div></div>'
+    html+='<div class="card '+(active?'checked':'')+'"><div class="card-header"><div class="card-initials">'+ini+'</div><div class="card-dot '+(active?'in':'out')+'"></div></div>'
       +'<div><div class="card-name">'+esc(emp.name)+'</div><div class="card-role">'+esc(emp.role)+'</div></div>'
       +(active?'<div><div class="card-task">'+esc(fmtActivity(active))+'</div></div>':'')
       +'<div class="card-meta"><div class="card-hours">'+wh.toFixed(1)+'h de '+GOAL+'h — '+pct+'%</div><div class="prog-bg"><div class="prog-fill" style="width:'+pct+'%;background:'+fillColor+'"></div></div>'+(oth>0?'<div style="font-size:11px;color:#a78bfa;letter-spacing:1px;margin-top:6px">+ '+oth.toFixed(1)+'h extras</div>':'')+'</div>'+btn+'</div>';
@@ -1271,17 +1445,16 @@ function buildPeriodPDF(recs,periodLabel){
   var empSections='',hasAny=false;
   for(var i=0;i<db.employees.length;i++){
     var emp=db.employees[i];
-    var erecs=recs.filter(function(r){return r.employeeId===emp.id;});
+    var erecs=recsOf(recs,emp.id).filter(isClosed);
     if(!erecs.length)continue;
     hasAny=true;
-    var total=0;
-    erecs.forEach(function(r){var h=durH(r.startTime,r.endTime);total+=r.negative?-h:h;});
-    total=Math.max(0,total);
+    // Mismo criterio que la app: ordinarias + extras, con los ajustes aplicados.
+    var ordT=sumOrd(erecs),otT=sumOT(erecs),total=ordT+otT;
     var bycat={};
     erecs.forEach(function(r){
-      var k=r.categoryName;
+      var k=(r.overtime?'Horas extras — ':'')+r.categoryName;
       if(!bycat[k])bycat[k]={name:k,rows:[],total:0};
-      var h=durH(r.startTime,r.endTime)*(r.negative?-1:1);
+      var h=recH(r);
       bycat[k].rows.push({sub:r.subName,task:r.task,date:r.startTime,dateStr:fmtDate(r.startTime),from:fmtTime(r.startTime),to:fmtTime(r.endTime),h:h,neg:r.negative});
       bycat[k].total+=h;
     });
@@ -1300,27 +1473,34 @@ function buildPeriodPDF(recs,periodLabel){
         +'<span>'+esc(cat.name)+'</span><span>'+cat.total.toFixed(1)+'h</span></div>'
         +'<table style="width:100%;border-collapse:collapse"><tbody>'+rowsHTML+'</tbody></table></div>';
     }
-    var pct=Math.min(100,Math.round(total/GOAL*100));
-    var barColor=total>=GOAL?'#38a169':total>=20?'#d69e2e':'#aaa';
     empSections+='<div style="margin-bottom:52px;page-break-inside:avoid">'
       +'<div style="display:flex;justify-content:space-between;align-items:baseline;padding-bottom:12px;border-bottom:2px solid #111;margin-bottom:24px">'
       +'<div><span style="font-size:20px;font-weight:600;letter-spacing:1px">'+esc(emp.name)+'</span>'
-      +'<span style="font-size:12px;color:#888;margin-left:10px;text-transform:uppercase;letter-spacing:1px">'+esc(emp.role)+'</span></div>'
-      +'<div style="font-size:32px;font-weight:300">'+total.toFixed(1)+'<span style="font-size:14px;color:#888;margin-left:2px">h</span></div></div>'
+      +'<span style="font-size:12px;color:#888;margin-left:10px;text-transform:uppercase;letter-spacing:1px">'+esc(emp.role||'')+'</span></div>'
+      +'<div style="text-align:right"><div style="font-size:32px;font-weight:300">'+total.toFixed(1)+'<span style="font-size:14px;color:#888;margin-left:2px">h</span></div>'
+      +(otT>0?'<div style="font-size:11px;color:#888;margin-top:2px">'+ordT.toFixed(1)+'h ordinarias + '+otT.toFixed(1)+'h extras</div>':'')+'</div></div>'
       +catHTML+'</div>';
   }
   if(!hasAny){alert('No hay registros para ese período.');return;}
   var win=window.open('','_blank');
-  win.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>'+periodLabel+' — Archviz Mallorca</title>'
-    +'<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">'
-    +'<style>*{box-sizing:border-box}body{font-family:PPNeueMontreal,sans-serif;padding:56px;color:#111;background:#fff;max-width:900px;margin:0 auto}'
+  if(!win){alert('El navegador ha bloqueado la ventana del PDF.\n\nPermite las ventanas emergentes para esta página y vuelve a intentarlo.');return;}
+  // Ruta absoluta de la carpeta de la app, para que las fuentes de la marca
+  // carguen también en la ventana del PDF (antes salía una fuente genérica).
+  var base=location.href.replace(/[?#].*$/,'').replace(/[^\/]*$/,'');
+  win.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>'+esc(periodLabel)+' — Archviz Mallorca</title>'
+    +'<style>@font-face{font-family:PPNeueMontreal;src:url("'+base+'ppneuemontreal-book.otf") format("opentype");font-weight:300}'
+    +'@font-face{font-family:PPNeueMontreal;src:url("'+base+'ppneuemontreal-book.otf") format("opentype");font-weight:400}'
+    +'@font-face{font-family:PPNeueMontreal;src:url("'+base+'ppneuemontreal-medium.otf") format("opentype");font-weight:500}'
+    +'@font-face{font-family:PPNeueMontreal;src:url("'+base+'ppneuemontreal-bold.otf") format("opentype");font-weight:600}'
+    +'*{box-sizing:border-box}body{font-family:PPNeueMontreal,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;padding:56px;color:#111;background:#fff;max-width:900px;margin:0 auto}'
     +'@media print{.no-print{display:none!important}body{padding:24px}}</style></head><body>'
     +'<div class="no-print" style="margin-bottom:40px;display:flex;gap:12px">'
     +'<button onclick="window.print()" style="padding:13px 28px;background:#111;color:#fff;border:none;cursor:pointer;font-size:11px;letter-spacing:2px;text-transform:uppercase">Imprimir / Guardar PDF</button>'
     +'<button onclick="window.close()" style="padding:13px 24px;background:transparent;border:1px solid #ccc;cursor:pointer;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#555">Cerrar</button></div>'
     +'<div style="margin-bottom:48px">'
     +'<div style="font-size:11px;color:#aaa;letter-spacing:3px;text-transform:uppercase;margin-bottom:8px">Archviz Mallorca</div>'
-    +'<div style="font-size:30px;font-weight:300;margin-bottom:4px">'+periodLabel+'</div></div>'
+    +'<div style="font-size:30px;font-weight:300;margin-bottom:4px">'+esc(periodLabel)+'</div>'
+    +'<div style="font-size:11px;color:#aaa;letter-spacing:1px;margin-top:6px">Generado el '+today()+'</div></div>'
     +empSections+'</body></html>');
   win.document.close();
 }
@@ -1332,8 +1512,6 @@ var mmpSubId=null,mmpTargetStatus=null,mmpFolderSel=null;
 var projSearchQuery='';
 
 function getProjectCatId(){for(var i=0;i<db.categories.length;i++)if(db.categories[i].name==='Proyectos'||db.categories[i].id==='c1')return db.categories[i].id;return db.categories.length?db.categories[0].id:null;}
-function getReunCatId(){for(var i=0;i<db.categories.length;i++)if(db.categories[i].name==='Reuniones'||db.categories[i].id==='c2')return db.categories[i].id;return null;}
-function getAdminCatId(){for(var i=0;i<db.categories.length;i++)if(db.categories[i].name==='Administración'||db.categories[i].id==='c3')return db.categories[i].id;return null;}
 
 function getProjMeta(subId){if(!db.projectMeta)db.projectMeta={};return db.projectMeta[subId]||{status:'active',folderId:null};}
 function setProjMeta(subId,meta){if(!db.projectMeta)db.projectMeta={};db.projectMeta[subId]=meta;}
@@ -1347,12 +1525,39 @@ function toggleFolder(fid){
   renderProyectos();
 }
 
+/* Horas de un proyecto repartidas por tarea.
+   Si una tarea se renombró o se borró en Config, sus horas antiguas siguen
+   apareciendo (marcadas) en vez de desaparecer: así el desglose siempre
+   suma exactamente el total de la tarjeta. */
+function projTaskBreakdown(sub){
+  var recs=db.records.filter(function(r){return r.subId===sub.id&&isClosed(r);});
+  var map={},order=[],orphan={};
+  (sub.tasks||[]).forEach(function(t){if(map[t]===undefined){map[t]=0;order.push(t);}});
+  recs.forEach(function(r){
+    var t=r.task||'Sin tarea';
+    if(map[t]===undefined){map[t]=0;order.push(t);orphan[t]=true;}
+    map[t]+=recH(r);
+  });
+  return {order:order,map:map,orphan:orphan,total:sumAll(recs),ord:sumOrd(recs),ot:sumOT(recs)};
+}
+function projBreakdownRows(bd){
+  return bd.order.map(function(t){
+    var v=bd.map[t];
+    return '<div class="proj-row"><span class="proj-row-name"'+(bd.orphan[t]?' style="color:var(--muted2);font-style:italic" title="Tarea que ya no está en la lista de Config"':'')+'>'+esc(t)+(bd.orphan[t]?' ·':'')+'</span><span class="proj-row-val"'+(v<0?' style="color:#f87171"':'')+'>'+v.toFixed(1)+'h</span></div>';
+  }).join('');
+}
+/* Escala de las barras: proporcional al proyecto más grande de la vista,
+   en lugar de un tope fijo de 40h que no significaba nada. */
+var projBarRef=0;
+function computeProjBarRef(cat){
+  var m=0;((cat&&cat.subs)||[]).forEach(function(sb){var t=projTaskBreakdown(sb).total;if(t>m)m=t;});
+  projBarRef=m;
+}
+function projBarPct(total){return projBarRef>0?Math.min(100,total/projBarRef*100):0;}
+
 function renderProjCard(sub,cat,showActions){
-  var taskMap={},totalH=0;
-  for(var ti=0;ti<sub.tasks.length;ti++)taskMap[sub.tasks[ti]]=0;
-  for(var ri=0;ri<db.records.length;ri++){var r=db.records[ri];if(r.subId===sub.id&&r.endTime){var h=durH(r.startTime,r.endTime);var delta=r.negative?-h:h;totalH+=delta;if(taskMap[r.task]!==undefined)taskMap[r.task]+=delta;}}
-  totalH=Math.max(0,totalH);
-  var rows='';for(var t in taskMap){var tv=Math.max(0,taskMap[t]);rows+='<div class="proj-row"><span class="proj-row-name">'+esc(t)+'</span><span class="proj-row-val">'+tv.toFixed(1)+'h</span></div>';}
+  var bd=projTaskBreakdown(sub),totalH=bd.total;
+  var rows=projBreakdownRows(bd);
   var meta=getProjMeta(sub.id);
   var actionsHtml='';
   if(showActions){
@@ -1375,7 +1580,7 @@ function renderProjCard(sub,cat,showActions){
   var badgeMap={active:'<span class="proj-status-badge badge-active">En marcha</span>',standby:'<span class="proj-status-badge badge-standby">Stand by</span>',done:'<span class="proj-status-badge badge-done">Terminado</span>'};
   var folderTag='';
   if(meta.folderId){var cf=db.clientFolders.find(function(f){return f.id===meta.folderId;});if(cf)folderTag='<div style="font-size:10px;color:var(--muted2);letter-spacing:1px;margin-top:2px">📁 '+esc(cf.name)+'</div>';}
-  return '<div class="proj-card"><div><div class="proj-cat">'+esc(cat.name)+'</div><div class="proj-name">'+esc(sub.name)+'</div>'+badgeMap[meta.status||'active']+folderTag+'</div><div class="proj-total">'+totalH.toFixed(1)+'<span style="font-size:16px;color:var(--muted)">h</span></div><div class="proj-total-label">Horas totales invertidas</div><div class="proj-rows">'+rows+'</div><div class="proj-bar"><div class="proj-fill" style="width:'+Math.min(100,totalH/40*100).toFixed(0)+'%"></div></div>'+actionsHtml+'</div>';
+  return '<div class="proj-card"><div><div class="proj-cat">'+esc(cat.name)+'</div><div class="proj-name">'+esc(sub.name)+'</div>'+badgeMap[meta.status||'active']+folderTag+'</div><div class="proj-total">'+totalH.toFixed(1)+'<span style="font-size:16px;color:var(--muted)">h</span></div><div class="proj-total-label">Horas totales invertidas'+(bd.ot>0?' (incl. '+bd.ot.toFixed(1)+'h extras)':'')+'</div><div class="proj-rows">'+rows+'</div><div class="proj-bar"><div class="proj-fill" style="width:'+projBarPct(totalH).toFixed(0)+'%"></div></div>'+actionsHtml+'</div>';
 }
 
 function renderSubsSection(subs,cat,statusFilter){
@@ -1461,12 +1666,10 @@ function renderProyectos(){
     var adminCat=null;for(var i=0;i<db.categories.length;i++)if(db.categories[i].id==='c3'||db.categories[i].name==='Empresa'||db.categories[i].name==='Administración'){adminCat=db.categories[i];break;}
     if(!adminCat){html+='<div style="color:var(--muted);font-size:12px;letter-spacing:1px">Sin categoría Empresa.</div>';document.getElementById('proyectos-content').innerHTML=html;return;}
     html+='<div class="proj-section-header"><div class="proj-section-label">Empresa</div></div><div class="proj-grid">';
+    computeProjBarRef(adminCat);
     (adminCat.subs||[]).slice().sort(function(a,b){return a.name.localeCompare(b.name,'es');}).forEach(function(sub){
-      var taskMap={},totalH=0;
-      for(var ti=0;ti<sub.tasks.length;ti++)taskMap[sub.tasks[ti]]=0;
-      for(var ri=0;ri<db.records.length;ri++){var r=db.records[ri];if(r.subId===sub.id&&r.endTime){var h=durH(r.startTime,r.endTime);var delta=r.negative?-h:h;totalH+=delta;if(taskMap[r.task]!==undefined)taskMap[r.task]+=delta;}}
-      totalH=Math.max(0,totalH);var rows='';for(var t in taskMap){var tv=Math.max(0,taskMap[t]);rows+='<div class="proj-row"><span class="proj-row-name">'+esc(t)+'</span><span class="proj-row-val">'+tv.toFixed(1)+'h</span></div>';}
-      html+='<div class="proj-card"><div><div class="proj-cat">'+esc(adminCat.name)+'</div><div class="proj-name">'+esc(sub.name)+'</div></div><div class="proj-total">'+totalH.toFixed(1)+'<span style="font-size:16px;color:var(--muted)">h</span></div><div class="proj-total-label">Horas totales</div><div class="proj-rows">'+rows+'</div><div class="proj-bar"><div class="proj-fill" style="width:'+Math.min(100,totalH/40*100).toFixed(0)+'%"></div></div></div>';
+      var bd=projTaskBreakdown(sub),totalH=bd.total,rows=projBreakdownRows(bd);
+      html+='<div class="proj-card"><div><div class="proj-cat">'+esc(adminCat.name)+'</div><div class="proj-name">'+esc(sub.name)+'</div></div><div class="proj-total">'+totalH.toFixed(1)+'<span style="font-size:16px;color:var(--muted)">h</span></div><div class="proj-total-label">Horas totales'+(bd.ot>0?' (incl. '+bd.ot.toFixed(1)+'h extras)':'')+'</div><div class="proj-rows">'+rows+'</div><div class="proj-bar"><div class="proj-fill" style="width:'+projBarPct(totalH).toFixed(0)+'%"></div></div></div>';
     });
     html+='</div>';
   }
@@ -1480,6 +1683,7 @@ function renderProjSearchResults(){
   var projCat=null;for(var i=0;i<db.categories.length;i++)if(db.categories[i].id==='c1'||db.categories[i].name==='Proyectos'){projCat=db.categories[i];break;}
   if(!projCat){container.innerHTML='';return;}
   var subs=projCat.subs||[];
+  computeProjBarRef(projCat);
   var q=projSearchQuery.trim().toLowerCase();
   var html='';
 
@@ -1584,7 +1788,7 @@ function confirmMoveProj(){
   renderProyectos();
 }
 
-var cptMode='week'; // 'week' or 'month'
+var cptMode='week'; // 'week' | 'month' | 'year'
 var histDisplayCount=10;
 
 function onFPeriodChange(){
@@ -1609,28 +1813,21 @@ function setCPT(mode){
   renderHistorial();
 }
 
+/* Rellena un desplegable de periodo conservando la opción ya elegida. */
+function fillPeriodSel(id,values,labelFn,emptyMsg){
+  var sel=document.getElementById(id);if(!sel)return;
+  var prev=sel.value;
+  sel.innerHTML=values.length
+    ?values.map(function(v){return '<option value="'+esc(v)+'">'+esc(labelFn(v))+'</option>';}).join('')
+    :'<option value="">'+emptyMsg+'</option>';
+  if(prev&&values.indexOf(prev)!==-1)sel.value=prev;
+}
+/* Se reconstruyen SIEMPRE: antes solo se rellenaban la primera vez, así que una
+   semana, un mes o un año nuevos no aparecían hasta recargar la página. */
 function populateCPTSelectors(){
-  var weeks=getAllWeeksWithRecords();
-  var wsel=document.getElementById('cpt-week-sel');
-  if(wsel&&wsel.options.length===0){
-    wsel.innerHTML=weeks.length
-      ?weeks.map(function(w){return '<option value="'+w+'">'+fmtWeekRange(w)+'</option>';}).join('')
-      :'<option value="">Sin semanas con registros</option>';
-  }
-  var months=getAllMonthsWithRecords();
-  var msel=document.getElementById('cpt-month-sel');
-  if(msel&&msel.options.length===0){
-    msel.innerHTML=months.length
-      ?months.map(function(m){return '<option value="'+m+'">'+fmtMonthLabel(m)+'</option>';}).join('')
-      :'<option value="">Sin meses con registros</option>';
-  }
-  var years=getAllYearsWithRecords();
-  var ysel=document.getElementById('cpt-year-sel');
-  if(ysel&&ysel.options.length===0){
-    ysel.innerHTML=years.length
-      ?years.map(function(y){return '<option value="'+y+'">'+y+'</option>';}).join('')
-      :'<option value="">Sin años con registros</option>';
-  }
+  fillPeriodSel('cpt-week-sel',getAllWeeksWithRecords(),fmtWeekRange,'Sin semanas con registros');
+  fillPeriodSel('cpt-month-sel',getAllMonthsWithRecords(),fmtMonthLabel,'Sin meses con registros');
+  fillPeriodSel('cpt-year-sel',getAllYearsWithRecords(),function(y){return String(y);},'Sin años con registros');
 }
 
 function getCPTRange(){
@@ -1673,7 +1870,8 @@ function exportCustomPDF(){
 
 function initHistorialFilters(){
   var empSel=document.getElementById('f-emp');if(!empSel)return;
-  empSel.innerHTML='<option value="all">Todos</option>'+db.employees.map(function(e){return '<option value="'+e.id+'">'+esc(e.name)+'</option>';}).join('');
+  // El filtro SÍ incluye a los archivados: su historial se sigue pudiendo consultar.
+  empSel.innerHTML='<option value="all">Todos</option>'+(db.employees||[]).map(function(e){return '<option value="'+e.id+'">'+esc(e.name)+(e.archived?' (archivado)':'')+'</option>';}).join('');
   document.getElementById('f-cat').innerHTML='<option value="all">Todas</option>'+db.categories.map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>';}).join('')+'<option value="vac">Vacaciones</option>';
 }
 
@@ -1685,19 +1883,24 @@ function getHistFilters(){
 }
 
 function filterRecords(){
-  var f=getHistFilters();var now=new Date(),mon=getMonday(),fom=new Date(now.getFullYear(),now.getMonth(),1);
+  var f=getHistFilters();
+  // El rango se calcula una sola vez, no una por registro.
+  var range=(f.period==='custom')?getCPTRange():null;
   return db.records.filter(function(r){
     if(f.empId!=='all'&&r.employeeId!==parseInt(f.empId))return false;
     if(f.catId!=='all'&&r.categoryId!==f.catId)return false;
-    var d=new Date(r.startTime);
-    if(f.period==='week'&&!inThisWeek(r.startTime))return false;
-    if(f.period==='month'&&d<fom)return false;
-    if(f.period==='custom'){var range=getCPTRange();if(range){if(d<range.from)return false;if(d>range.to)return false;}else return false;}
+    if(f.period==='custom'){
+      if(!range)return false;
+      var d=new Date(r.startTime);
+      if(d<range.from||d>range.to)return false;
+    }
     return true;
   });
 }
 /* ── VACACIONES EN HISTORIAL ── */
-function vacDays(v){var a=new Date(v.from),b=new Date(v.to);return Math.round((b-a)/86400000)+1;}
+/* Días naturales del periodo. Se parsea como fecha LOCAL para que el cambio de
+   hora de marzo/octubre no se coma un día. */
+function vacDays(v){var a=new Date(v.from+'T00:00:00'),b=new Date(v.to+'T00:00:00');return Math.round((b-a)/86400000)+1;}
 function filteredVacations(){
   var f=getHistFilters();
   var list=(db.vacations||[]).slice();
@@ -1718,8 +1921,8 @@ function renderVacacionesHist(){
   if(!list.length){hc.innerHTML='<div style="color:var(--muted);font-size:12px;letter-spacing:1px;padding:32px 0">Sin vacaciones para los filtros seleccionados.</div>';return;}
   var rows=list.map(function(v){var d=vacDays(v);
     return '<div class="vac-item" style="justify-content:space-between">'
-      +'<div style="display:flex;align-items:center;gap:10px">'+ICON_VAC_LG+'<div><div style="font-size:13px">'+esc(v.employeeName)+'</div><div style="font-size:11px;color:var(--muted2);letter-spacing:0.5px;margin-top:2px">'+isoToDisplay(v.from)+' → '+isoToDisplay(v.to)+' · '+d+' día'+(d!==1?'s':'')+'</div></div></div>'
-      +'<span onclick="delVacById('+v.id+')" style="cursor:pointer;font-size:14px;color:var(--muted2);padding:4px 8px" onmouseover="this.style.color=\'#f87171\'" onmouseout="this.style.color=\'var(--muted2)\'" title="Eliminar">✕</span>'
+      +'<div style="display:flex;align-items:center;gap:10px">'+ICON_VAC_LG+'<div><div style="font-size:13px">'+esc(empName(v))+'</div><div style="font-size:11px;color:var(--muted2);letter-spacing:0.5px;margin-top:2px">'+isoToDisplay(v.from)+' → '+isoToDisplay(v.to)+' · '+d+' día'+(d!==1?'s':'')+'</div></div></div>'
+      +'<button onclick="delVacById('+v.id+')" style="cursor:pointer;font-size:14px;color:var(--muted2);padding:4px 8px;background:transparent;border:none;font-family:inherit" onmouseover="this.style.color=\'#f87171\'" onmouseout="this.style.color=\'var(--muted2)\'" title="Eliminar vacaciones" aria-label="Eliminar vacaciones">✕</button>'
       +'</div>';
   }).join('');
   hc.innerHTML='<div style="display:flex;flex-direction:column;gap:1px;background:var(--border);border:1px solid var(--border)">'+rows+'</div>';
@@ -1733,10 +1936,11 @@ function renderHistorial(){
   if(period==='custom')populateCPTSelectors();
   if(getHistFilters().catId==='vac'){renderVacacionesHist();return;}
   var recs=filterRecords().sort(function(a,b){return new Date(b.startTime)-new Date(a.startTime);});
-  var totalH=recs.filter(function(r){return r.endTime&&!r.negative;}).reduce(function(acc,r){return acc+durH(r.startTime,r.endTime);},0);
+  // Mismo criterio que el resto de la app: ordinarias (con ajustes aplicados) + extras aparte.
+  var ordH=sumOrd(recs),otH=sumOT(recs),totalH=ordH+otH;
   var active=recs.filter(function(r){return!r.endTime;}).length;
   var se=document.getElementById('hist-summary');
-  if(se){se.innerHTML='<div style="display:flex;flex-wrap:wrap;gap:24px 32px;padding:16px 0;border-bottom:1px solid var(--border);margin-bottom:16px;align-items:flex-end"><div><div style="font-size:11px;color:var(--muted);letter-spacing:1px">Registros</div><div style="font-size:22px;font-weight:300">'+recs.length+'</div></div><div><div style="font-size:11px;color:var(--muted);letter-spacing:1px">Horas totales</div><div style="font-size:22px;font-weight:300">'+totalH.toFixed(1)+'h</div></div>'+(active?'<div><div style="font-size:11px;color:var(--muted);letter-spacing:1px">Activos</div><div style="font-size:22px;font-weight:300;color:#4ade80">'+active+'</div></div>':'')+'<div style="margin-left:auto;display:flex;gap:8px;align-items:center"><button class="btn b-edit" onclick="exportCSV()" style="font-size:10px;letter-spacing:2px;padding:10px 16px">Exportar CSV</button><button class="btn b-edit" onclick="smartExportPDF()" style="font-size:10px;letter-spacing:2px;padding:10px 16px">Exportar PDF</button></div></div>';}
+  if(se){se.innerHTML='<div style="display:flex;flex-wrap:wrap;gap:24px 32px;padding:16px 0;border-bottom:1px solid var(--border);margin-bottom:16px;align-items:flex-end"><div><div style="font-size:11px;color:var(--muted);letter-spacing:1px">Registros</div><div style="font-size:22px;font-weight:300">'+recs.length+'</div></div><div><div style="font-size:11px;color:var(--muted);letter-spacing:1px">Horas totales</div><div style="font-size:22px;font-weight:300">'+totalH.toFixed(1)+'h</div>'+(otH>0?'<div style="font-size:10px;color:var(--muted2);letter-spacing:0.5px;margin-top:2px">'+ordH.toFixed(1)+'h ord. + '+otH.toFixed(1)+'h extras</div>':'')+'</div>'+(active?'<div><div style="font-size:11px;color:var(--muted);letter-spacing:1px">Activos</div><div style="font-size:22px;font-weight:300;color:#4ade80">'+active+'</div></div>':'')+'<div style="margin-left:auto;display:flex;gap:8px;align-items:center"><button class="btn b-edit" onclick="exportCSV()" style="font-size:10px;letter-spacing:2px;padding:10px 16px">Exportar CSV</button><button class="btn b-edit" onclick="smartExportPDF()" style="font-size:10px;letter-spacing:2px;padding:10px 16px">Exportar PDF</button></div></div>';}
   if(!recs.length){document.getElementById('hist-content').innerHTML='<div style="color:var(--muted);font-size:12px;letter-spacing:1px;padding:32px 0">Sin registros para los filtros seleccionados.</div>';return;}
   var cols='1.5fr 2fr 1fr auto 60px';
   var isAll=histDisplayCount>=recs.length;
@@ -1759,23 +1963,39 @@ function renderHistorial(){
   var rows=visibleRecs.map(function(r){
     var dur=r.endTime?durH(r.startTime,r.endTime).toFixed(1)+'h':'Activo';var durColor=r.negative?'#f87171':r.endTime?'var(--text)':'#4ade80';
     var tag='';if(r.overtime)tag='<span class="tag-extra">EXTRA</span>';else if(r.manual&&!r.negative)tag='<span style="font-size:9px;color:var(--muted2);letter-spacing:1px;margin-left:6px">MANUAL</span>';if(r.negative)tag='<span style="font-size:9px;color:#f87171;letter-spacing:1px;margin-left:6px">− AJUSTE</span>';
-    var editBtn=r.endTime&&!r.negative?'<div style="display:flex;gap:6px;align-items:center"><button class="btn b-edit" onclick="openEditRecordModal('+r.id+')" style="font-size:9px;letter-spacing:1px;padding:5px 10px">Editar</button><span onclick="deleteRecord('+r.id+')" style="cursor:pointer;font-size:13px;color:var(--muted2);padding:4px 6px" onmouseover="this.style.color=\'#f87171\'" onmouseout="this.style.color=\'var(--muted2)\'">✕</span></div>':'<span></span>';
-    return '<div class="tbl-row" style="grid-template-columns:'+cols+'"><span style="font-size:13px">'+esc(r.employeeName)+tag+'</span><span style="font-size:12px;color:var(--muted)">'+esc(fmtActivity(r))+'</span><span style="font-size:11px;color:var(--muted2)">'+fmtDate(r.startTime)+(r.endTime?' · '+fmtTime(r.startTime):' · en curso')+'</span>'+editBtn+'<span style="font-size:13px;color:'+durColor+';text-align:right">'+(r.negative?'−':'')+dur+'</span></div>';
+    // Editar está disponible para cualquier registro, incluidos los fichajes
+    // sin cerrar (se usa para arreglar un olvido de salida) y los ajustes.
+    var editBtn='<div style="display:flex;gap:6px;align-items:center"><button class="btn b-edit" onclick="openEditRecordModal('+r.id+')" style="font-size:9px;letter-spacing:1px;padding:5px 10px">Editar</button><button onclick="deleteRecord('+r.id+')" title="Eliminar registro" aria-label="Eliminar registro" style="cursor:pointer;font-size:13px;color:var(--muted2);padding:4px 6px;background:transparent;border:none;font-family:inherit" onmouseover="this.style.color=\'#f87171\'" onmouseout="this.style.color=\'var(--muted2)\'">✕</button></div>';
+    return '<div class="tbl-row" style="grid-template-columns:'+cols+'"><span style="font-size:13px">'+esc(empName(r))+tag+'</span><span style="font-size:12px;color:var(--muted)">'+esc(fmtActivity(r))+'</span><span style="font-size:11px;color:var(--muted2)">'+fmtDate(r.startTime)+(r.endTime?' · '+fmtTime(r.startTime):' · en curso')+'</span>'+editBtn+'<span style="font-size:13px;color:'+durColor+';text-align:right">'+(r.negative?'−':'')+dur+'</span></div>';
   }).join('');
   document.getElementById('hist-content').innerHTML='<div class="tbl"><div class="tbl-head" style="grid-template-columns:'+cols+'"><span>Empleado</span><span>Actividad</span><span>Fecha</span><span></span><span style="text-align:right">Horas</span></div>'+rows+'</div>'+pagination;
 }
 
 function renderConfig(){
   var html='<div class="cfg-section"><div class="cfg-title-row"><span>Empleados</span></div>';
-  for(var i=0;i<db.employees.length;i++){var emp=db.employees[i];if(cfgState.editingEmp===emp.id){html+='<div class="cfg-row cfg-edit"><input id="ce-name" value="'+esc(emp.name)+'" style="flex:1;min-width:0"/><input id="ce-role" value="'+esc(emp.role)+'" style="flex:1;min-width:0"/><div class="cfg-btns"><button class="btn b-save" onclick="saveEmp('+emp.id+')">Guardar</button><button class="btn b-cancel" onclick="cfgState={};render()">Cancelar</button></div></div>';}else{html+='<div class="cfg-row"><div class="cfg-label">'+esc(emp.name)+'<div class="cfg-sub">'+esc(emp.role)+'</div></div><button class="btn b-edit" onclick="cfgState={editingEmp:'+emp.id+'};render()">Editar</button><button class="btn b-del" onclick="delEmp('+emp.id+')">Eliminar</button></div>';}}
+  var actEmps=activeEmployees();
+  for(var i=0;i<actEmps.length;i++){var emp=actEmps[i];if(cfgState.editingEmp===emp.id){html+='<div class="cfg-row cfg-edit"><input id="ce-name" value="'+esc(emp.name)+'" style="flex:1;min-width:0"/><input id="ce-role" value="'+esc(emp.role)+'" style="flex:1;min-width:0"/><div class="cfg-btns"><button class="btn b-save" onclick="saveEmp('+emp.id+')">Guardar</button><button class="btn b-cancel" onclick="cfgState={};render()">Cancelar</button></div></div>';}else{html+='<div class="cfg-row"><div class="cfg-label">'+esc(emp.name)+'<div class="cfg-sub">'+esc(emp.role)+'</div></div><button class="btn b-edit" onclick="cfgState={editingEmp:'+emp.id+'};render()">Editar</button><button class="btn b-del" onclick="archiveEmp('+emp.id+')" title="Deja de aparecer en la app pero conserva su historial">Archivar</button></div>';}}
   if(cfgState.addingEmp){html+='<div class="cfg-row cfg-edit"><input id="ne-name" placeholder="Nombre" style="flex:1;min-width:0"/><input id="ne-role" placeholder="Puesto" style="flex:1;min-width:0"/><div class="cfg-btns"><button class="btn b-save" onclick="addEmp()">Añadir</button><button class="btn b-cancel" onclick="cfgState={};render()">Cancelar</button></div></div>';}else html+='<button class="btn-add" onclick="cfgState={addingEmp:true};render()">+ Añadir empleado</button>';
   html+='</div>';
+
+  // Empleados archivados: fuera de la app, pero con su historial intacto.
+  var arch=archivedEmployees();
+  if(arch.length){
+    html+='<div class="cfg-section"><div class="cfg-title-row"><span>Empleados archivados</span><span style="font-size:10px;color:var(--muted2);letter-spacing:1px;text-transform:none">Su historial de horas se conserva</span></div>';
+    arch.forEach(function(emp){
+      var nRecs=db.records.filter(function(r){return r.employeeId===emp.id;}).length;
+      html+='<div class="cfg-row"><div class="cfg-label" style="color:var(--muted)">'+esc(emp.name)+'<div class="cfg-sub">'+esc(emp.role||'')+' · '+nRecs+' registro'+(nRecs!==1?'s':'')+' conservado'+(nRecs!==1?'s':'')+'</div></div>'
+        +'<button class="btn b-edit" onclick="unarchiveEmp('+emp.id+')">Reactivar</button>'
+        +'<button class="btn b-del" onclick="deleteEmpForever('+emp.id+')" title="Borra también todo su historial. No se puede deshacer.">Eliminar definitivamente</button></div>';
+    });
+    html+='</div>';
+  }
 
   // Vacaciones en config
   html+='<div class="cfg-section"><div class="cfg-title-row"><span>Vacaciones registradas</span><button class="btn b-edit" onclick="openVacModal()" style="font-size:9px;padding:5px 10px">+ Añadir</button></div>';
   if(db.vacations&&db.vacations.length){
     db.vacations.forEach(function(v,idx){
-      html+='<div class="cfg-row"><div class="cfg-label">'+ICON_VAC_SM+esc(v.employeeName)+'<div class="cfg-sub">'+isoToDisplay(v.from)+' → '+isoToDisplay(v.to)+'</div></div><button class="btn b-del" onclick="delVac('+idx+')">Eliminar</button></div>';
+      html+='<div class="cfg-row"><div class="cfg-label">'+ICON_VAC_SM+esc(empName(v))+'<div class="cfg-sub">'+isoToDisplay(v.from)+' → '+isoToDisplay(v.to)+'</div></div><button class="btn b-del" onclick="delVac('+idx+')">Eliminar</button></div>';
     });
   }else{html+='<div style="padding:16px 24px;font-size:12px;color:var(--muted2)">Sin vacaciones registradas.</div>';}
   html+='</div>';
@@ -1788,10 +2008,14 @@ function renderConfig(){
     var sortedSubs=cat.subs.slice().sort(function(a,b){return a.name.localeCompare(b.name,'es');});
     for(var si=0;si<sortedSubs.length;si++){
       var sub=sortedSubs[si];
-      if(isProjCat){var m=getProjMeta(sub.id);if(m.status==='done')continue;}
+      // Los proyectos terminados también se listan (antes se ocultaban y ya no
+      // había forma de renombrarlos ni borrarlos), marcados con su estado.
+      var subStatus=isProjCat?(getProjMeta(sub.id).status||'active'):null;
+      var statusTag=(subStatus==='done')?' <span style="font-size:9px;letter-spacing:1.5px;color:var(--muted2);text-transform:uppercase">· terminado</span>'
+        :(subStatus==='standby')?' <span style="font-size:9px;letter-spacing:1.5px;color:#fbbf24;text-transform:uppercase">· stand by</span>':'';
       var sk=cat.id+'__'+sub.id;
       if(cfgState.editingSub===sk){html+='<div class="cfg-row" style="flex-direction:column;align-items:flex-start;gap:12px"><div class="cfg-edit-inner" style="display:flex;gap:12px;width:100%"><input id="cs-name" value="'+esc(sub.name)+'" style="flex:1;min-width:0"/><button class="btn b-save" onclick="saveSub(\''+cat.id+'\',\''+sub.id+'\')">Guardar</button><button class="btn b-cancel" onclick="cfgState={};render()">Cancelar</button><button class="btn b-del" onclick="delSub(\''+cat.id+'\',\''+sub.id+'\')">Eliminar</button></div><div style="width:100%"><div style="font-size:10px;color:var(--muted2);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px">Tareas (una por línea)</div><textarea id="cs-tasks" style="width:100%;height:100px;resize:vertical;border:1px solid var(--border2);padding:12px;background:var(--bg2)">'+esc(sub.tasks.join('\n'))+'</textarea></div></div>';}
-      else{html+='<div class="cfg-row"><div class="cfg-label">'+esc(sub.name)+'<div class="cfg-sub">'+esc(sub.tasks.join(', '))+'</div></div><button class="btn b-edit" onclick="cfgState={editingSub:\''+sk+'\'};render()">Editar</button></div>';}
+      else{html+='<div class="cfg-row"><div class="cfg-label"'+(subStatus==='done'?' style="color:var(--muted)"':'')+'>'+esc(sub.name)+statusTag+'<div class="cfg-sub">'+esc(sub.tasks.join(', '))+'</div></div><button class="btn b-edit" onclick="cfgState={editingSub:\''+sk+'\'};render()">Editar</button></div>';}
     }
     var ak='add__'+cat.id;
     if(cfgState.addingSub===ak){html+='<div class="cfg-row" style="flex-direction:column;align-items:flex-start;gap:12px"><input id="ns-name" placeholder="Nombre subcategoría" style="width:100%"/><div style="width:100%"><div style="font-size:10px;color:var(--muted2);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px">Tareas (una por línea)</div><textarea id="ns-tasks" placeholder="Tarea 1&#10;Tarea 2" style="width:100%;height:80px;resize:vertical;border:1px solid var(--border2);padding:12px;background:var(--bg2)"></textarea></div><div style="display:flex;gap:12px;margin-top:8px"><button class="btn b-save" onclick="addSub(\''+cat.id+'\')">Añadir</button><button class="btn b-cancel" onclick="cfgState={};render()">Cancelar</button></div></div></div>';}
@@ -1844,7 +2068,34 @@ function importData(input){
 
 function saveEmp(id){var n=document.getElementById('ce-name').value.trim(),r=document.getElementById('ce-role').value.trim();if(!n)return;cfgState={};for(var i=0;i<db.employees.length;i++)if(db.employees[i].id===id){db.employees[i].name=n;db.employees[i].role=r;break;}persist();}
 function addEmp(){var n=document.getElementById('ne-name').value.trim(),r=document.getElementById('ne-role').value.trim();if(!n)return;cfgState={};db.employees.push({id:Date.now(),name:n,role:r});persist();}
-function delEmp(id){if(!confirm('¿Eliminar empleado?'))return;cfgState={};db.employees=db.employees.filter(function(e){return e.id!==id;});db.records=db.records.filter(function(r){return r.employeeId!==id;});if(db.vacations)db.vacations=db.vacations.filter(function(v){return v.employeeId!==id;});render();persist();persistDeleteRecordsByEmp(id);}
+/* Archivar en lugar de borrar: el empleado sale de los desplegables y del panel
+   de Registro, pero sus horas y vacaciones se conservan en el historial. */
+function archiveEmp(id){
+  var emp=empById(id);if(!emp)return;
+  var nRecs=db.records.filter(function(r){return r.employeeId===id;}).length;
+  if(!confirm('Archivar a '+emp.name+'?\n\nDejará de aparecer en Registro y en los desplegables, pero se conservan sus '+nRecs+' registro(s) y sus vacaciones en el historial.\n\nPodrás reactivarlo cuando quieras desde Config.'))return;
+  cfgState={};emp.archived=true;emp.archivedAt=nowISO();
+  render();persist();
+}
+function unarchiveEmp(id){
+  var emp=empById(id);if(!emp)return;
+  cfgState={};delete emp.archived;delete emp.archivedAt;
+  render();persist();
+}
+/* Borrado definitivo: la única vía que destruye datos. Pide doble confirmación
+   y recuerda que existe la copia de seguridad. */
+function deleteEmpForever(id){
+  var emp=empById(id);if(!emp)return;
+  var nRecs=db.records.filter(function(r){return r.employeeId===id;}).length;
+  var nVac=(db.vacations||[]).filter(function(v){return v.employeeId===id;}).length;
+  if(!confirm('ELIMINAR DEFINITIVAMENTE a '+emp.name+'?\n\nSe borrarán sus '+nRecs+' registro(s) de horas y '+nVac+' periodo(s) de vacaciones. Esta acción NO se puede deshacer.\n\nSi solo quieres que deje de aparecer en la app, usa Archivar.'))return;
+  if(!confirm('Última confirmación.\n\nDescarga antes una copia de seguridad si no estás seguro.\n\n¿Borrar a '+emp.name+' y todo su historial?'))return;
+  cfgState={};
+  db.employees=db.employees.filter(function(e){return e.id!==id;});
+  db.records=db.records.filter(function(r){return r.employeeId!==id;});
+  if(db.vacations)db.vacations=db.vacations.filter(function(v){return v.employeeId!==id;});
+  render();persist();persistDeleteRecordsByEmp(id);
+}
 function saveCat(catId){var name=document.getElementById('cc-name').value.trim();if(!name)return;cfgState={};for(var i=0;i<db.categories.length;i++)if(db.categories[i].id===catId){db.categories[i].name=name;break;}persist();}
 function delCat(catId){if(!confirm('¿Eliminar categoría?'))return;cfgState={};var cat=db.categories.find(function(c){return c.id===catId;});if(cat&&cat.subs&&db.projectMeta)cat.subs.forEach(function(s){delete db.projectMeta[s.id];});db.categories=db.categories.filter(function(c){return c.id!==catId;});render();persist();}
 function addCat(){var name=document.getElementById('nc-name').value.trim();if(!name)return;cfgState={};db.categories.push({id:'c'+Date.now(),name:name,icon:'',subs:[]});persist();}
@@ -1853,9 +2104,38 @@ function delSub(catId,subId){if(!confirm('¿Eliminar subcategoría?'))return;cfg
 function addSub(catId){var name=document.getElementById('ns-name').value.trim(),tasks=document.getElementById('ns-tasks').value.split('\n').map(function(t){return t.trim();}).filter(Boolean);if(!name)return;cfgState={};for(var i=0;i<db.categories.length;i++){if(db.categories[i].id===catId){db.categories[i].subs.push({id:'s'+Date.now(),name:name,tasks:tasks});break;}}persist();}
 function delVac(idx){if(!confirm('¿Eliminar estas vacaciones?'))return;cfgState={};db.vacations.splice(idx,1);render();persist();}
 
-function exportCSV(){var recs=filterRecords().sort(function(a,b){return new Date(b.startTime)-new Date(a.startTime);});if(!recs.length){alert('Sin registros.');return;}var hdr='Empleado,Categoría,Subcategoría,Tarea,Fecha,Entrada,Salida,Horas,Tipo\n',body=recs.map(function(r){var dur=r.endTime?durH(r.startTime,r.endTime).toFixed(2):'';var tipo=r.negative?'Ajuste negativo':r.manual?'Manual':'Fichaje';return '"'+r.employeeName+'","'+r.categoryName+'","'+r.subName+'","'+r.task+'","'+fmtDate(r.startTime)+'","'+fmtTime(r.startTime)+'","'+(r.endTime?fmtTime(r.endTime):'activo')+'","'+dur+'","'+tipo+'"';}).join('\n');var blob=new Blob(['\uFEFF'+hdr+body],{type:'text/csv;charset=utf-8;'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fichajes_'+today().replace(/\//g,'-')+'.csv';a.click();}
+/* CSV pensado para Excel en español: separador ';', coma decimal, comillas
+   escapadas (""), BOM y la línea "sep=;" para que Excel lo abra en columnas
+   sin preguntar nada. Las horas salen como número, no como texto ni fecha. */
+function csvCell(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';}
+function csvNum(v){return (v==null||v==='')?'':String(v).replace('.',',');}
+function exportCSV(){
+  var recs=filterRecords().sort(function(a,b){return new Date(b.startTime)-new Date(a.startTime);});
+  if(!recs.length){alert('Sin registros.');return;}
+  var cols=['Empleado','Categoría','Subcategoría','Tarea','Fecha','Entrada','Salida','Horas','Tipo'];
+  var lines=[cols.map(csvCell).join(';')];
+  recs.forEach(function(r){
+    var tipo=r.negative?'Ajuste negativo':r.overtime?'Horas extras':r.manual?'Manual':'Fichaje';
+    lines.push([
+      csvCell(empName(r)),csvCell(r.categoryName),csvCell(r.subName),csvCell(r.task),
+      csvCell(fmtDate(r.startTime)),csvCell(fmtTime(r.startTime)),
+      csvCell(r.endTime?fmtTime(r.endTime):'En curso'),
+      csvNum(r.endTime?recH(r).toFixed(2):''),
+      csvCell(tipo)
+    ].join(';'));
+  });
+  var blob=new Blob(['\uFEFF'+'sep=;\r\n'+lines.join('\r\n')],{type:'text/csv;charset=utf-8;'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='fichajes_'+todayISO()+'.csv';a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+}
 
 initFirebase();
+
+// Esc cierra el modal o el menú de acciones que esté abierto
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'||e.key==='Esc'){closeActionMenu();closeTopModal();}
+});
 
 // Close dp dropdown on outside click
 document.addEventListener('click',function(e){

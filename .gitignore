@@ -1,2 +1,6 @@
 auto-push.log
 *.tmp.*
+# Las copias de seguridad contienen datos del equipo (nombres, horas, notas):
+# se quedan en local y nunca se suben a GitHub.
+Backups/
+backup_fichaje_*.json

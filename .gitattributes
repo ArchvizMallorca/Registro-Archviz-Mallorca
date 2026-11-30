@@ -1,0 +1,14 @@
+# Evita que una subida desde la web de GitHub, o un editor de Windows, marque un
+# fichero entero como modificado solo por cambiar los finales de linea.
+# Dentro del repositorio todo se guarda siempre con LF.
+* text=auto eol=lf
+
+# Los scripts de Windows se dejan con CRLF en disco.
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Binarios: git no los toca.
+*.otf binary
+*.png binary
+*.jpg binary
+*.ico binary

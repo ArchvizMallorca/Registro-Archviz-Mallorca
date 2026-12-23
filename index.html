@@ -133,6 +133,12 @@ main::-webkit-scrollbar{display:none}
 .seg button{height:42px;padding:0 6px;border-radius:21px;font-size:16px;position:relative;z-index:1}
 .seg button[aria-pressed=true]{font-weight:500}
 .mk{position:absolute;z-index:0;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/var(--n));border-radius:21px;background:rgba(134,134,139,.78);transform:translateX(calc(var(--i)*100%));transition:transform .42s cubic-bezier(.3,.9,.3,1)}
+.ppl{margin-top:10px;padding:14px 12px 4px;border-radius:32px}
+.ppl p{text-align:center;font-size:14px;color:var(--soft);margin-bottom:11px}.ppl p::first-letter{text-transform:uppercase}
+.ppl ul{display:flex;flex-wrap:wrap;justify-content:center}
+.ppl li{flex:0 0 calc(100%/var(--n));display:grid;justify-items:center;gap:7px;padding-bottom:12px;font-size:16px;font-weight:500;line-height:1;white-space:nowrap}
+.ring{position:relative;display:grid;place-items:center;width:52px;height:52px}.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}.ring b{font-weight:500}
+.ppl .no{color:var(--soft);font-weight:400}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .calbar{display:flex;gap:9px;margin-top:10px}.calbar .seg{flex:1}.hoy{flex:none;height:52px;padding:0 24px;border-radius:26px;font-weight:500}
 .flat{background:rgba(255,255,255,.1)}
 .card{padding:20px 22px 12px;margin-bottom:12px;border-radius:32px}

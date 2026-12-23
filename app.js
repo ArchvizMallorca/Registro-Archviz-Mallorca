@@ -129,6 +129,15 @@ function toggle(id){ // sin redibujar, para que se vea la animación
   Glass.move(460);Glass.wake(900);
 }
 function setStatus(id,st){submit('projectMeta',function(m){m[id]=Object.assign({folderId:null},m[id],{status:st});return m;},{active:'Proyecto en marcha',standby:'Proyecto en Stand by',done:'Proyecto terminado'}[st]).then(function(ok){if(ok){S.open=null;render();}});}
+/* Siglas y horas de cada persona en el día elegido. No depende de «Mis horas / Equipo».
+   El anillo se llena sobre DAY_GOAL; azul = de vacaciones. */
+function people(k){
+  var C=2*Math.PI*23.5,l=db.employees.map(function(e){return{e:e,m:total(db.records.filter(function(r){return r.employeeId===e.id&&iso(new Date(r.startTime))===k;})),v:db.vacations.some(function(v){return v.employeeId===e.id&&k>=v.from&&k<=v.to;})};})
+    .filter(function(x){return!x.e.archived||x.m>0;});
+  return'<section class="glass ppl" aria-label="Horas de cada persona"><p>'+new Date(k+'T12:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})+'</p><ul style="--n:'+Math.min(4,l.length)+'">'+l.map(function(x){
+    var p=x.m?Math.min(1,x.m/(DAY_GOAL*60)):0,vac=x.v&&!x.m;
+    return'<li><span class="ring" aria-hidden="true"><svg viewBox="0 0 52 52" fill="none" stroke-width="3.5" stroke-linecap="round"><circle cx="26" cy="26" r="23.5" stroke="'+(vac?'#79b8f7':'rgba(255,255,255,.2)')+'"/>'+(p?'<circle cx="26" cy="26" r="23.5" stroke="#8fdc93" stroke-dasharray="'+(C*p).toFixed(1)+' '+C.toFixed(1)+'"/>':'')+'</svg><b>'+esc(initials(x.e.name))+'</b></span><span class="sr">'+esc(x.e.name)+'</span><span'+(x.m?'':' class="no"')+'>'+(vac?'Vacac.':fmt(x.m))+'</span></li>';}).join('')+'</ul></section>';
+}
 function vacs(k){return db.vacations.filter(function(v){return k>=v.from&&k<=v.to&&(S.scope==='team'||v.employeeId===pref.me);});}
 function calendar(){
   var t=iso(new Date());if(!S.day)S.day=t;
@@ -140,6 +149,7 @@ function calendar(){
   var pm=MONTHS[(S.m+11)%12],nm=MONTHS[(S.m+1)%12],rs=onDay(S.day).sort(function(a,b){return a.startTime<b.startTime?-1:1;}),dt=new Date(S.day+'T12:00'),note=db.notes[S.day];
   return'<div class="months"><button onclick="month(-1)" aria-label="Mes anterior">'+pm+'</button><h1>'+MONTHS[S.m]+' '+S.y+'</h1><button onclick="month(1)" aria-label="Mes siguiente">'+nm+'</button></div>'
    +'<section class="glass cal" id="cal"><div class="g7">'+['L','M','X','J','V','S','D'].map(function(x){return'<div class="dow">'+x+'</div>';}).join('')+c+'</div><div class="key"><span><i style="background:var(--green);width:16px;height:3px"></i>Horas</span><span><i style="background:#79b8f7"></i>Vacaciones</span><span><i style="background:#ffd166"></i>Nota</span></div></section>'
+   +people(S.day)
    +'<div class="calbar"><div class="glass seg" data-k="scope">'+seg([['me','Mis horas'],['team','Equipo']],S.scope,'S.scope=')+'</div>'+(S.day===t?'':'<button class="glass hoy" onclick="today()" aria-label="Volver a hoy">Hoy</button>')+'</div>'
    +'<section class="glass day"><h2><span>'+dt.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})+'</span><span>'+fmt(total(rs))+'</span></h2><div>'
    +vacs(S.day).map(function(v){return'<button class="row" onclick="delVac('+v.id+')"><div>Vacaciones<small>'+esc(who(v))+'</small></div>'+I.go+'</button>';}).join('')

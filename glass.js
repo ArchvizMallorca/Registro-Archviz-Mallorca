@@ -6,6 +6,7 @@ var Glass=(function(){
   var scene=document.getElementById('scene'),sx=scene.getContext('2d');
   var half=document.createElement('canvas'),hx=half.getContext('2d');
   var gc=document.createElement('canvas'),gl=null,U={},texA,texB;
+  var view=document.getElementById('view'),touching=false,mt=0;
   var img=new Image(),W=0,H=0,D=1,opt={tint:.22,bg:'foto'},until=0,running=false,ver=0,ok=false;
   var VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
   var FS=[
@@ -68,14 +69,31 @@ var Glass=(function(){
     half.width=w2;half.height=h2;hx.drawImage(a,0,0);
     if(ok){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texA);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,scene);
       gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,texB);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,half);}
+    strip('ft',true);strip('fb',false);
+    var st=document.documentElement.style;st.setProperty('--fr',(8+opt.tint*9).toFixed(1)+'px');st.setProperty('--fb',(.12+opt.tint*.66).toFixed(2));
     ver++;
   }
+  /* Trozo de fondo con transparencia progresiva, para que la lista se funda en los bordes. */
+  function strip(id,top){
+    var c=document.getElementById(id),h=c.offsetHeight,y=top?0:H-h,x,g;if(!h)return;
+    c.width=W*D;c.height=h*D;x=c.getContext('2d');x.drawImage(scene,0,y*D,W*D,h*D,0,0,W*D,h*D);
+    g=x.createLinearGradient(0,0,0,h*D);
+    (top?[[0,1],[1-32/h,1],[1,0]]:[[0,0],[76/h,.72],[110/h,1],[1,1]]).forEach(function(s){g.addColorStop(s[0],'rgba(0,0,0,'+s[1]+')');});
+    x.globalCompositeOperation='destination-in';x.fillStyle=g;x.fillRect(0,0,W*D,h*D);
+  }
+  /* En movimiento no se recalcula la refracción; al parar se redibuja en su sitio y vuelve. */
+  function move(ms){view.classList.add('moving');clearTimeout(mt);mt=setTimeout(rest,ms||150);}
+  function rest(){if(touching){mt=setTimeout(rest,120);return;}if(!view.classList.contains('moving'))return;view.classList.remove('moving');paint();wake();}
+  view.addEventListener('scroll',function(){move();},{passive:true});
+  addEventListener('touchstart',function(){touching=true;},{passive:true});
+  ['touchend','touchcancel'].forEach(function(n){addEventListener(n,function(e){touching=e.touches.length>0;},{passive:true});});
   function paint(){
-    if(!ok)return;
+    if(!ok)return;var still=view.classList.contains('moving');
     var els=document.querySelectorAll('.glass'),jobs=[],mw=gc.width,mh=gc.height;
     els.forEach(function(e){
+      if(still&&view.contains(e))return;
       var r=e.getBoundingClientRect(),w=e.offsetWidth,h=e.offsetHeight;
-      if(!w||!h||r.bottom<-30||r.top>H+30)return;
+      if(!w||!h||r.bottom<-160||r.top>H+160)return;
       var lit=e.matches('button:active')?1:0,key=[r.left.toFixed(1),r.top.toFixed(1),w,h,lit,ver].join();
       if(e._k===key&&e._c&&e._c.isConnected)return;e._k=key;
       if(!e._c||!e._c.isConnected){e._c=document.createElement('canvas');e._c.className='gc';e._c.setAttribute('aria-hidden','true');e.insertBefore(e._c,e.firstChild);}
@@ -102,5 +120,5 @@ var Glass=(function(){
   document.addEventListener('visibilitychange',function(){if(!document.hidden){drawScene();wake();}});
   img.onload=function(){drawScene();paint();wake();};
   init();drawScene();img.src='fondo-2027.jpg';
-  return{wake:wake,paint:paint,set:function(o){Object.assign(opt,o);drawScene();paint();wake();}};
+  return{move:move,wake:wake,paint:paint,set:function(o){Object.assign(opt,o);drawScene();paint();wake();}};
 })();

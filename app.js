@@ -85,12 +85,19 @@ function login(){
 }
 function enter(id){pref.me=id;savePref();S.tab='home';S.day=null;S.open=null;S.scope='me';render(true);}
 
+/* Color de la barra: pasa poco a poco de rojo a naranja, ámbar y verde según las horas. */
+function barColor(p){
+  var s=[[0,255,107,107],[35,255,142,66],[65,232,174,16],[100,63,174,82]],i=1;while(i<3&&p>s[i][0])i++;
+  var a=s[i-1],b=s[i],k=Math.max(0,Math.min(1,(p-a[0])/(b[0]-a[0])));
+  return'rgb('+[1,2,3].map(function(n){return Math.round(a[n]+(b[n]-a[n])*k);}).join()+')';
+}
+
 function home(){
   var u=me(),a=active(u.id),w=week(u.id),o=total(w.filter(function(r){return!r.overtime;})),x=total(w.filter(function(r){return r.overtime;})),pc=Math.min(100,o/GOAL/.6);
   return'<section class="team"><h2>Equipo</h2><ul>'+(team().filter(function(e){return e.id!==u.id;}).map(function(e){var r=active(e.id);
       return'<li><i class="dot'+(r?' on':'')+'"></i><span><b>'+esc(e.name)+':</b> '+(r?esc(label(r)):'Offline')+'</span></li>';}).join('')||'<li>No hay más personas en el equipo.</li>')+'</ul></section>'
     +'<section class="glass me"><h1>'+esc(u.name)+'</h1><div class="act">'+(a?esc(label(a,'-')):'Sin tarea en marcha')+'</div><div class="since">'+(a?'Desde las '+hm(a.startTime)+(mins(a)>=1?', '+fmt(mins(a)):''):'Registra tu entrada para empezar')+'</div>'
-    +'<div class="goal"><span>'+fmt(o)+' de '+GOAL+'h</span>'+(x?'<span>+ '+fmt(x)+' extras</span>':'')+'</div><div class="bar" role="progressbar" aria-label="Horas de esta semana" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(pc)+'"><i class="'+(pc>=100?'full':'')+'" style="width:'+pc+'%"></i></div></section>'
+    +'<div class="goal"><span>'+fmt(o)+' de '+GOAL+'h</span>'+(x?'<span>+ '+fmt(x)+' extras</span>':'')+'</div><div class="bar" role="progressbar" aria-label="Horas de esta semana" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(pc)+'"><i style="width:'+pc+'%;background:'+barColor(pc)+'"></i></div></section>'
     +'<div class="two"><button class="glass" onclick="'+(a?'clockOut()':'clockIn()')+'">Registrar '+(a?'Salida':'Entrada')+'</button><button class="glass" onclick="adjust()">Ajustar Horas</button></div>';
 }
 
@@ -119,7 +126,7 @@ function card(s){
 function toggle(id){ // sin redibujar, para que se vea la animación
   var old=S.open;S.open=old===id?null:id;
   [old,id].forEach(function(k){var e=k&&$('pj-'+k);if(e){var o=S.open===k;e.classList.toggle('open',o);e.firstElementChild.tagName==='CANVAS'?e.children[1].setAttribute('aria-expanded',o):e.children[0].setAttribute('aria-expanded',o);}});
-  Glass.wake(900);
+  Glass.move(460);Glass.wake(900);
 }
 function setStatus(id,st){submit('projectMeta',function(m){m[id]=Object.assign({folderId:null},m[id],{status:st});return m;},{active:'Proyecto en marcha',standby:'Proyecto en Stand by',done:'Proyecto terminado'}[st]).then(function(ok){if(ok){S.open=null;render();}});}
 function vacs(k){return db.vacations.filter(function(v){return k>=v.from&&k<=v.to&&(S.scope==='team'||v.employeeId===pref.me);});}

@@ -1,8 +1,17 @@
 /* Service worker: permite instalar la app y abrirla aunque no haya red */
-const CACHE = 'fichaje-archviz-v4';
+const CACHE = 'fichaje-archviz-v5';
 const CORE = [
   './',
   './index.html',
+  './app.js',
+  './data.js',
+  './glass.js',
+  './conexion.js',
+  './fondo-2027.jpg',
+  './ppneuemontreal-thin.otf',
+  './ppneuemontreal-book.otf',
+  './ppneuemontreal-medium.otf',
+  './ppneuemontreal-bold.otf',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
